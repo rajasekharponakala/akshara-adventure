@@ -48,7 +48,19 @@
     "merged_vocab_entries": 83,
     "merged_vocab_id_range": [0, 82],
     "app_decode_of_demo_line_2_matches_hf": true,
-    "app_decode_of_synthetic_digit_utterance": "01.",
-    "ci_apk_assets_models_asr_vocab_json_entries": 83
+    "app_decode_of_synthetic_digit_utterance": "01."
+  },
+  "ci_verification_after_fix": {
+    "run_id": 46674236677,
+    "run_conclusion": "success",
+    "artifact": "akshara-adventure-debug",
+    "inspected_apk_entry": "assets/models/asr/vocab.json",
+    "shipped_vocab_entries": 83,
+    "shipped_vocab_id_range": [0, 82],
+    "contains_all_10_digits": true,
+    "id_of_0": 73,
+    "id_of_9": 82,
+    "id_of_dot": 71,
+    "id_of_pad": 1
   }
 }
