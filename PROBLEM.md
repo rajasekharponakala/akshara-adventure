@@ -131,7 +131,7 @@ Root cause, from `manifest-merger-blame-debug-report.txt` lines 18–19: `com.mi
 
 Fix: add `tools:node="remove"` entries for both permissions in the app manifest (with `xmlns:tools`). Verified locally with `./gradlew processDebugManifest`: the final packaged manifest now contains only `android.permission.DUMP` and `android.permission.RECORD_AUDIO` — `INTERNET` and `ACCESS_NETWORK_STATE` are gone, `RECORD_AUDIO` is kept. Full findings in `evidence/network_permissions.json`.
 
-All 9 model assets are correctly bundled and packaged (`assets/models/asr/model_quantized.onnx` at 95,681,651 bytes, all 6 TTS files, `lib/arm64-v8a/libonnxruntime.so`), so no packaging defect there — only the permission leak.
+All 8 model files under `assets/models/` are correctly bundled and packaged (`assets/models/asr/model_quantized.onnx` at 95,681,651 bytes, `asr/vocab.json`, all 6 TTS files, plus `lib/arm64-v8a/libonnxruntime.so`; `assets/curriculum.json` is a 9th asset entry but not a model), so no packaging defect there — only the permission leak.
 
 ### 2.9 ASR vocabulary is incomplete — digits/punctuation/Telugu marks silently dropped (identified, fixed)
 The ASR model has `config.vocab_size = 84` and its ONNX logits tensor has 84 classes, but its tokenizer is split across two files:
