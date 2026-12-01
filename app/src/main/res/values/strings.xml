@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Akshara Adventure</string>
+    <string name="tagline">Learn Telugu by speaking</string>
+    <string name="offline_ready">Offline ready</string>
+    <string name="preparing_models">Preparing on-device models…</string>
+    <string name="model_error">Could not prepare the speech models. Reinstall the app and try again.</string>
+    <string name="microphone_permission">Microphone access is needed for speaking lessons.</string>
+    <string name="grant_permission">Grant permission</string>
+</resources>

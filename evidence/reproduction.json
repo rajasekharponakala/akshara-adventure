@@ -1,0 +1,99 @@
+{
+  "problem_identified": true,
+  "problem": "Gonthuka ASR cannot produce a transcript matching the short, isolated-word audio produced by Vachik Spanda TTS for the curriculum's six `speak` items: 0/6 match (4 empty transcripts, 2 single-character noise fragments), while a ~1 s punctuated phrase from the same TTS pipeline decodes correctly.",
+  "root_cause": "Wav2vec2 CTC downsampling yields only 4-14 frames for 0.1-0.29 s clips; argmax decoding is dominated by the blank token. ~1 s / ~50 frames is needed for character posteriors. A trailing punctuation mark adds pause frames that push the utterance over the usable length.",
+  "speak_items": [
+    {
+      "target": "అమ్మ",
+      "tts_audio_seconds": 0.2,
+      "tts_frames": 20,
+      "asr": {
+        "audio_seconds": 0.2,
+        "ctc_frames": 9,
+        "argmax_nonblank_frames": 0,
+        "transcript": "",
+        "recognized": false,
+        "matches_target": false
+      }
+    },
+    {
+      "target": "ఆట",
+      "tts_audio_seconds": 0.1,
+      "tts_frames": 10,
+      "asr": {
+        "audio_seconds": 0.1,
+        "ctc_frames": 4,
+        "argmax_nonblank_frames": 0,
+        "transcript": "",
+        "recognized": false,
+        "matches_target": false
+      }
+    },
+    {
+      "target": "ఇల్లు",
+      "tts_audio_seconds": 0.29,
+      "tts_frames": 29,
+      "asr": {
+        "audio_seconds": 0.29,
+        "ctc_frames": 14,
+        "argmax_nonblank_frames": 1,
+        "transcript": "్",
+        "recognized": true,
+        "matches_target": false
+      }
+    },
+    {
+      "target": "కల",
+      "tts_audio_seconds": 0.2,
+      "tts_frames": 20,
+      "asr": {
+        "audio_seconds": 0.2,
+        "ctc_frames": 9,
+        "argmax_nonblank_frames": 1,
+        "transcript": "ు",
+        "recognized": true,
+        "matches_target": false
+      }
+    },
+    {
+      "target": "కాల",
+      "tts_audio_seconds": 0.22,
+      "tts_frames": 22,
+      "asr": {
+        "audio_seconds": 0.22,
+        "ctc_frames": 10,
+        "argmax_nonblank_frames": 0,
+        "transcript": "",
+        "recognized": false,
+        "matches_target": false
+      }
+    },
+    {
+      "target": "కిల",
+      "tts_audio_seconds": 0.21,
+      "tts_frames": 21,
+      "asr": {
+        "audio_seconds": 0.21,
+        "ctc_frames": 10,
+        "argmax_nonblank_frames": 0,
+        "transcript": "",
+        "recognized": false,
+        "matches_target": false
+      }
+    }
+  ],
+  "control_phrase": {
+    "target": "నా పేరు రాజా.",
+    "tts_audio_seconds": 1.05,
+    "asr": {
+      "audio_seconds": 1.05,
+      "ctc_frames": 52,
+      "argmax_nonblank_frames": 12,
+      "transcript": "నా పేరు రాజా",
+      "recognized": true,
+      "matches_target": true
+    }
+  },
+  "all_speak_items_failed": true,
+  "control_succeeded": true
+}

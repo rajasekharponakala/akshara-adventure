@@ -1,0 +1,16 @@
+.gradle/
+local.properties
+**/build/
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Generated model assets are prepared by scripts/prepare_models.sh and CI.
+app/src/main/assets/models/
+
+# Local toolchains and exports
+toolchains/
+*.apk
+*.aab

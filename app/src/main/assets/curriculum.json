@@ -1,0 +1,102 @@
+{
+  "lessons": [
+    {
+      "id": "vowels-1",
+      "title": "అక్షరాల ప్రారంభం",
+      "subtitle": "First vowels",
+      "items": [
+        {
+          "id": "v1-listen-amma",
+          "type": "listen",
+          "target": "అమ్మ",
+          "meaning": "Mother",
+          "options": ["అమ్మ", "ఆట", "ఇల్లు"]
+        },
+        {
+          "id": "v1-speak-amma",
+          "type": "speak",
+          "target": "అమ్మ",
+          "meaning": "Mother",
+          "options": []
+        },
+        {
+          "id": "v1-listen-aata",
+          "type": "listen",
+          "target": "ఆట",
+          "meaning": "Game",
+          "options": ["ఇల్లు", "ఆట", "అమ్మ"]
+        },
+        {
+          "id": "v1-speak-aata",
+          "type": "speak",
+          "target": "ఆట",
+          "meaning": "Game",
+          "options": []
+        },
+        {
+          "id": "v1-listen-illu",
+          "type": "listen",
+          "target": "ఇల్లు",
+          "meaning": "House",
+          "options": ["అమ్మ", "ఇల్లు", "ఆట"]
+        },
+        {
+          "id": "v1-speak-illu",
+          "type": "speak",
+          "target": "ఇల్లు",
+          "meaning": "House",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "gunintalu-1",
+      "title": "గుణింతల తోట",
+      "subtitle": "Vowel signs",
+      "items": [
+        {
+          "id": "v2-listen-kala",
+          "type": "listen",
+          "target": "కల",
+          "meaning": "A dream / lotus",
+          "options": ["కల", "కాల", "కిల"]
+        },
+        {
+          "id": "v2-speak-kala",
+          "type": "speak",
+          "target": "కల",
+          "meaning": "A dream / lotus",
+          "options": []
+        },
+        {
+          "id": "v2-listen-kaala",
+          "type": "listen",
+          "target": "కాల",
+          "meaning": "Time / leg",
+          "options": ["కిల", "కల", "కాల"]
+        },
+        {
+          "id": "v2-speak-kaala",
+          "type": "speak",
+          "target": "కాల",
+          "meaning": "Time / leg",
+          "options": []
+        },
+        {
+          "id": "v2-listen-kila",
+          "type": "listen",
+          "target": "కిల",
+          "meaning": "A spark / to play",
+          "options": ["కాల", "కిల", "కల"]
+        },
+        {
+          "id": "v2-speak-kila",
+          "type": "speak",
+          "target": "కిల",
+          "meaning": "A spark / to play",
+          "options": []
+        }
+      ]
+    }
+  ]
+}
