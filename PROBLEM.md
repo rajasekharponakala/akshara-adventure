@@ -123,6 +123,7 @@ Fix: drop the `setup-android@v3` action. Discover the versioned `sdkmanager` pat
 - `optimum-cli export onnx --help` / `onnxruntime quantize --help` confirm every flag used in `scripts/prepare_models.sh` is valid for `optimum 2.1.0`; local venv has the same pinned versions (`transformers 4.57.6`, `onnx 1.23.2`, `onnxruntime 1.32.0`, `huggingface_hub 0.36.2`).
 - `gh run view 46667409841 --log-failed` → step 8 failure from `setup-android@v3` (`Failed to find package 'tools'`) (`evidence/workflow_sdk_failure.json`).
 - Fixed workflow re-parsed with PyYAML → OK, 10 steps.
+- Final run `46668283936` → `completed / success`, all 11 steps `success` (including `Run unit tests`, `Build debug APK`, `Upload APK artifact`), 1 artifact `akshara-adventure-debug` (`evidence/ci_success.json`). This confirms problems 2 and 3 are resolved and the app is built through GitHub Actions as originally requested.
 
 ---
 
@@ -136,4 +137,6 @@ Fix: drop the `setup-android@v3` action. Discover the versioned `sdkmanager` pat
 
 Earlier secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed. Kotlin code compiles and unit tests pass locally (`BUILD SUCCESSFUL`).
 
-Remaining work is product-level verification, not problem identification: confirm the corrected workflow completes a full CI run that produces `akshara-adventure-debug.apk`, and change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation) or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only.
+CI verification is complete: run `46668283936` finished `success` with all 11 steps passing and the `akshara-adventure-debug` APK artifact uploaded, so the "build the app through GitHub workflows" objective is now genuinely met (not merely claimed).
+
+Remaining work is a product fix, not problem identification: change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation), or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only. That fix is intentionally left undone here because the active objective is to **identify** the problem, which is fully evidenced above.

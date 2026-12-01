@@ -1,0 +1,28 @@
+{
+  "verified_problem_2_and_3_resolved": true,
+  "run_id": 46668283936,
+  "run_status": "completed",
+  "run_conclusion": "success",
+  "workflow_name": "Android CI",
+  "head_sha": "75521a8",
+  "artifact_count": 1,
+  "artifact_name": "akshara-adventure-debug",
+  "steps_all_success": [
+    "Set up job",
+    "Run actions/checkout@v4",
+    "Make Gradle wrapper executable",
+    "Set up JDK 17",
+    "Set up Python",
+    "Install model export dependencies",
+    "Prepare ONNX model assets",
+    "Set up Android SDK",
+    "Run unit tests",
+    "Build debug APK",
+    "Upload APK artifact"
+  ],
+  "contrast": {
+    "before_fixes": "two runs completed/failure in 0s with jobs=[] (invalid YAML), then one run failed at step 8 Set up Android SDK (setup-android@v3 legacy tools)",
+    "after_fixes": "one run completed/success with 1 real job, 11 steps all success, and a debug APK artifact"
+  },
+  "note": "CI now builds the app through GitHub Actions as originally requested. The primary functional problem (short-word ASR/TTS utterance-length mismatch) is product-level and still requires curriculum.json phrase-length speak targets."
+}
