@@ -2,7 +2,7 @@
 
 Active objective: **Identify problem**
 
-Status: **Two problems identified and evidenced below.** The primary functional defect is reproducible; a second defect (the CI workflow never runs) was found from GitHub run data and is fixed.
+Status: **Three problems identified and evidenced below.** The primary functional defect is reproducible; two further defects were found from real GitHub Actions runs and are fixed.
 
 ---
 
@@ -35,13 +35,13 @@ Reproduction: `scripts/diagnose_speech_loop.py` → `problem_identified: True`, 
 
 ## 2. Secondary problems identified
 
-### 2.1 Original build objective (source on GitHub; CI broken — see 2.6)
+### 2.1 Original build objective (source on GitHub; CI had failures — see 2.6/2.7)
 The earlier user objective was “Build the app. You GitHub for source and app development thru GitHub workflows.” Initially:
 - `git -C /home/raja/akshara-adventure status --short` → `fatal: not a git repository`
 - `gh repo view rajasekharponakala/akshara-adventure` → `Could not resolve to a Repository`
 - `.github/workflows` contained no files.
 
-Resolution of the *source* part: the source was committed to the public repository `https://github.com/rajasekharponakala/akshara-adventure` and `.github/workflows/android.yml` was added. However the workflow was **invalid YAML** and never actually ran (see 2.6), so the “app development thru GitHub workflows” part of the objective was not truly met until that fix.
+Resolution of the *source* part: the source was committed to the public repository `https://github.com/rajasekharponakala/akshara-adventure` and `.github/workflows/android.yml` was added. But the first two CI runs never executed (2.6), and the first real run then failed at the SDK step (2.7), so the “app development thru GitHub workflows” part needed those fixes.
 
 ### 2.2 Local Android toolchain mismatch
 This host is aarch64, but AGP’s AAPT2 is x86-64 only:
@@ -88,7 +88,21 @@ while parsing a block mapping, line 48, column 9, expected <block end>, but foun
 
 Line 49 began a `run:` value with the double-quoted scalar `"$ANDROID_HOME"` immediately followed by `/cmdline-tools/...`; YAML rejects the extra content after the closing quote, so GitHub rejects the whole workflow at startup.
 
-Fix: use a YAML block scalar for that command. Re-validated with PyYAML — parses OK, `jobs: ['build']`, 12 steps. Full findings in `evidence/workflow_failure.json`.
+Fix: use a YAML block scalar for that command. Re-validated with PyYAML — parses OK, `jobs: ['build']`. After the fix the next run was `queued`/`in_progress` with workflow name **Android CI** (parsed from `name:`) and `jobs total_count: 1` (`build`, 16 steps), versus `jobs: []` and the raw file path name before. Full findings in `evidence/workflow_failure.json`.
+
+### 2.7 `setup-android@v3` fails on `ubuntu-latest` (identified, fixed)
+With the YAML fixed, run `46667409841` executed for real. Steps 1–7 succeeded, including `Install model export dependencies` and `Prepare ONNX model assets` — so model export/quantization works in CI. Step 8 `Set up Android SDK` then failed, skipping `Run unit tests`, `Build debug APK`, and `Upload APK artifact`.
+
+```text
+[command]/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager tools
+Warning: Failed to find package 'tools'
+Error: The process '/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager' failed with exit code 1
+    at ExecState._setResult (.../setup-android/v3/dist/index.js:1823)
+```
+
+Root cause: `android-actions/setup-android@v3` shells out to `sdkmanager tools`, but the legacy `tools` package was removed from modern Android repositories; cmdline-tools 16.0 returns exit code 1 and the action throws. This is a third-party action incompatibility with current `ubuntu-latest` images, which already ship a preinstalled Android SDK.
+
+Fix: drop the `setup-android@v3` action. Discover the versioned `sdkmanager` path with `find "$SDK/cmdline-tools" -name sdkmanager`, export `ANDROID_HOME`/`ANDROID_SDK_ROOT`, accept licenses, and install `platform-tools`, `platforms;android-35`, `build-tools;35.0.0` directly. Re-validated with PyYAML — parses OK, 10 steps. Full findings in `evidence/workflow_sdk_failure.json`.
 
 ---
 
@@ -104,8 +118,11 @@ Fix: use a YAML block scalar for that command. Re-validated with PyYAML — pars
 - `gh repo view rajasekharponakala/akshara-adventure` → public repository.
 - `gh workflow list` → `.github/workflows/android.yml  active`.
 - `scripts/diagnose_speech_loop.py` → `problem_identified: True`, 0/6 speak items match, control phrase matches (`evidence/reproduction.json`).
-- `gh run list` → two `completed/failure` runs in `0s` with `jobs: []`; `PyYAML` parse error at workflow line 49; Actions permissions enabled (`evidence/workflow_failure.json`).
-- Fixed workflow re-parsed with PyYAML → `OK`, `jobs: ['build']`, 12 steps.
+- `gh run list` → two `completed/failure` runs in `0s` with `jobs: []`; PyYAML parse error at workflow line 49; Actions permissions enabled (`evidence/workflow_failure.json`).
+- Fixed workflow re-parsed with PyYAML → OK; new run `46667409841` created a real job (`Android CI`, 16 steps), proving the 2.6 root cause.
+- `optimum-cli export onnx --help` / `onnxruntime quantize --help` confirm every flag used in `scripts/prepare_models.sh` is valid for `optimum 2.1.0`; local venv has the same pinned versions (`transformers 4.57.6`, `onnx 1.23.2`, `onnxruntime 1.32.0`, `huggingface_hub 0.36.2`).
+- `gh run view 46667409841 --log-failed` → step 8 failure from `setup-android@v3` (`Failed to find package 'tools'`) (`evidence/workflow_sdk_failure.json`).
+- Fixed workflow re-parsed with PyYAML → OK, 10 steps.
 
 ---
 
@@ -113,8 +130,10 @@ Fix: use a YAML block scalar for that command. Re-validated with PyYAML — pars
 
 **Problem 1 (primary, functional):** a model-level utterance-length mismatch breaks the app’s “listen → speak → ASR feedback” loop. Vachik Spanda TTS produces 0.1–0.29 s audio for the six isolated-word `speak` items, but Gonthuka ASR’s wav2vec2 CTC downsampling yields only 4–14 frames, so argmax decoding is dominated by the blank token: 0/6 transcripts match the target (4 empty, 2 single-character noise). A ~1 s punctuated phrase from the same TTS pipeline yields 52 frames and decodes correctly. This is not a Kotlin bug — the reconstructed TTS pipeline is bit-identical to the reference runtime (`max_abs_diff = 0.0`).
 
-**Problem 2 (CI):** `.github/workflows/android.yml` was invalid YAML, so GitHub created a workflow run for every push but rejected it at startup — `completed/failure` in `0s` with `jobs: []` and no logs. The build-through-GitHub-Workflows objective therefore appeared done but was not. The defect was identified from GitHub run/API data, confirmed with a local YAML parse, and fixed with a block scalar.
+**Problem 2 (CI startup):** `.github/workflows/android.yml` was invalid YAML, so GitHub created a workflow run for every push but rejected it at startup — `completed/failure` in `0s` with `jobs: []` and no logs. The build-through-GitHub-Workflows objective therefore appeared done but was not. Identified from GitHub run/API data, confirmed with a local YAML parse, and fixed with a block scalar.
 
-Earlier secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed. Kotlin code compiles and unit tests pass (`BUILD SUCCESSFUL`).
+**Problem 3 (CI runtime):** `android-actions/setup-android@v3` fails on current `ubuntu-latest` because it installs the removed legacy `tools` package. Model generation already worked; only the SDK setup blocked the APK build. Identified from the failed-step log and fixed by using the runner’s preinstalled SDK.
 
-Remaining work is product-level, not problem identification: change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation), or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only. The corrected workflow must also complete a real CI run to produce `akshara-adventure-debug.apk`.
+Earlier secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed. Kotlin code compiles and unit tests pass locally (`BUILD SUCCESSFUL`).
+
+Remaining work is product-level verification, not problem identification: confirm the corrected workflow completes a full CI run that produces `akshara-adventure-debug.apk`, and change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation) or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only.

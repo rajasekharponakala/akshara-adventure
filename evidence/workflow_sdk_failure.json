@@ -1,0 +1,41 @@
+{
+  "identified_problem": "android-actions/setup-android@v3 fails on ubuntu-latest: it runs `sdkmanager tools`, but the legacy `tools` package was removed from modern Android repositories, so sdkmanager exits 1 and the action aborts the job.",
+  "failed_run": 46667409841,
+  "failing_step": [
+    {
+      "number": 8,
+      "name": "Set up Android SDK",
+      "conclusion": "failure"
+    }
+  ],
+  "skipped_steps": [
+    "Accept Android licenses",
+    "Install Android packages",
+    "Run unit tests",
+    "Build debug APK",
+    "Upload APK artifact"
+  ],
+  "succeeded_before_failure": [
+    "checkout",
+    "chmod gradlew",
+    "JDK 17",
+    "Python 3.12",
+    "pip install (model export deps)",
+    "Prepare ONNX model assets"
+  ],
+  "key_log_lines": [
+    "2026-12-01T14:28:25.7838625Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/739e2560-a9c3-4189-b804-72aa7d479cda",
+    "2026-12-01T14:28:26.2965833Z [command]/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager --licenses",
+    "2026-12-01T14:28:30.6303221Z [command]/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager tools",
+    "2026-12-01T14:28:31.6551975Z Warning: Failed to find package 'tools'",
+    "2026-12-01T14:28:31.6917304Z /home/runner/work/_actions/android-actions/setup-android/v3/dist/index.js:1823",
+    "2026-12-01T14:28:31.6918696Z Error: The process '/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager' failed with exit code 1",
+    "2026-12-01T14:28:31.6919521Z     at ExecState._setResult (/home/runner/work/_actions/android-actions/setup-android/v3/dist/index.js:1823:25)",
+    "2026-12-01T14:28:31.6920114Z     at ExecState.CheckComplete (/home/runner/work/_actions/android-actions/setup-android/v3/dist/index.js:1806:18)"
+  ],
+  "root_cause": "setup-android@v3 shells out to `sdkmanager tools`; cmdline-tools 16.0 reports `Warning: Failed to find package 'tools'` and returns exit code 1. The action throws `The process '.../sdkmanager' failed with exit code 1`.",
+  "fix": "Drop the third-party setup-android action. ubuntu-latest already ships an Android SDK; discover the versioned sdkmanager path with `find`, accept licenses, and install platform-tools/platforms;android-35/build-tools;35.0.0 directly, exporting ANDROID_HOME/ANDROID_SDK_ROOT.",
+  "fixed_workflow_yaml_valid": true,
+  "fixed_workflow_steps": 10,
+  "yaml_error": null
+}

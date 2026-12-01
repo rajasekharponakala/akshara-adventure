@@ -40,14 +40,24 @@ jobs:
         run: bash scripts/prepare_models.sh
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android licenses
-        run: yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
-
-      - name: Install Android packages
+        # ubuntu-latest ships a preinstalled Android SDK. The setup-android@v3
+        # action calls `sdkmanager tools`, but the legacy `tools` package was
+        # removed from modern repositories and the action exits 1. Use the
+        # preinstalled sdkmanager instead, discovering its versioned path.
         run: |
-          "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          set -e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMGR="$(find "$SDK/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -1)"
+          if [ -z "$SDKMGR" ]; then
+            echo "::error::sdkmanager not found under $SDK/cmdline-tools"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK"
+          echo "sdkmanager=$SDKMGR"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
