@@ -1,0 +1,41 @@
+{
+  "identified_problem": "The built APK declared android.permission.INTERNET and android.permission.ACCESS_NETWORK_STATE even though the app is documented as fully offline with no INTERNET permission. The permissions were injected by manifest merging, not declared in the app source.",
+  "documented_guarantee": "README.md: 'No server, no API key, no LLM, no INTERNET permission.'",
+  "app_source_manifest_permissions_before_fix": ["android.permission.RECORD_AUDIO"],
+  "apk_permissions_before_fix": [
+    "android.permission.RECORD_AUDIO",
+    "io.github.rajasekharponakala.akshara.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.INTERNET"
+  ],
+  "evidence_apk": {
+    "run_id": 46668283936,
+    "artifact": "akshara-adventure-debug",
+    "apk_size_bytes": 137165217,
+    "verification_command": "aapt2 dump badging app-debug.apk",
+    "output_permission_lines": [
+      "uses-permission: name='android.permission.RECORD_AUDIO'",
+      "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'",
+      "uses-permission: name='android.permission.INTERNET'"
+    ]
+  },
+  "root_cause": {
+    "source": "com.microsoft.onnxruntime:onnxruntime-android:1.32.0 AAR declares both permissions in its own AndroidManifest.xml",
+    "proof": "manifest-merger-blame-debug-report.txt lines 18-19 attribute ACCESS_NETWORK_STATE and INTERNET to onnxruntime-android-1.32.0/AndroidManifest.xml lines 7-8; it is the only cached library manifest containing either permission",
+    "mechanism": "Android manifest merging unions library permissions into the final APK"
+  },
+  "no_network_code_in_app": {
+    "searched": "app/src/main/java/**/*.kt",
+    "patterns": ["HttpURLConnection", "OkHttp", "Retrofit", "java.net", "URL(", "Socket", "WebView", "Volley", "Firebase", "download"],
+    "matches": 0
+  },
+  "fix": "Add tools:node=\"remove\" entries for INTERNET and ACCESS_NETWORK_STATE in app/src/main/AndroidManifest.xml (with xmlns:tools), stripping the library-injected permissions at merge time.",
+  "verification_after_fix": {
+    "command": "gradlew processDebugManifest",
+    "final_packaged_manifest_permissions": ["android.permission.DUMP", "android.permission.RECORD_AUDIO"],
+    "internet_removed": true,
+    "access_network_state_removed": true,
+    "record_audio_kept": true
+  },
+  "note": "DUMP is a signature/development permission contributed by a library and is not a network permission; RECORD_AUDIO is required for the ASR speaking exercises."
+}

@@ -2,7 +2,7 @@
 
 Active objective: **Identify problem**
 
-Status: **Three problems identified and evidenced below.** The primary functional defect is reproducible; two further defects were found from real GitHub Actions runs and are fixed.
+Status: **Four problems identified and evidenced below.** The primary functional defect is reproducible; two further defects were found from real GitHub Actions runs and are fixed; a fourth was found by inspecting the CI-built APK and is fixed.
 
 ---
 
@@ -104,6 +104,24 @@ Root cause: `android-actions/setup-android@v3` shells out to `sdkmanager tools`,
 
 Fix: drop the `setup-android@v3` action. Discover the versioned `sdkmanager` path with `find "$SDK/cmdline-tools" -name sdkmanager`, export `ANDROID_HOME`/`ANDROID_SDK_ROOT`, accept licenses, and install `platform-tools`, `platforms;android-35`, `build-tools;35.0.0` directly. Re-validated with PyYAML — parses OK, 10 steps. Full findings in `evidence/workflow_sdk_failure.json`.
 
+### 2.8 APK declares INTERNET despite the offline guarantee (identified, fixed)
+Inspecting the successful CI APK (`run 46668283936`, artifact `akshara-adventure-debug`, 137,165,217 bytes):
+
+```text
+$ aapt2 dump badging app-debug.apk | grep uses-permission
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.INTERNET'
+```
+
+But `app/src/main/AndroidManifest.xml` declares **only** `RECORD_AUDIO`, and `README.md` promises “No server, no API key, no LLM, no `INTERNET` permission.”
+
+Root cause, from `manifest-merger-blame-debug-report.txt` lines 18–19: `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` declares `ACCESS_NETWORK_STATE` and `INTERNET` in its own AAR manifest (lines 7–8), and Android manifest merging unions library permissions into the final APK. It is the only cached library manifest containing either permission. A grep of `app/src/main/java` for `HttpURLConnection|OkHttp|Retrofit|java.net|URL(|Socket|WebView|Volley|Firebase|download` returns 0 matches, so the app genuinely needs no network.
+
+Fix: add `tools:node="remove"` entries for both permissions in the app manifest (with `xmlns:tools`). Verified locally with `./gradlew processDebugManifest`: the final packaged manifest now contains only `android.permission.DUMP` and `android.permission.RECORD_AUDIO` — `INTERNET` and `ACCESS_NETWORK_STATE` are gone, `RECORD_AUDIO` is kept. Full findings in `evidence/network_permissions.json`.
+
+All 9 model assets are correctly bundled and packaged (`assets/models/asr/model_quantized.onnx` at 95,681,651 bytes, all 6 TTS files, `lib/arm64-v8a/libonnxruntime.so`), so no packaging defect there — only the permission leak.
+
 ---
 
 ## 3. Verification performed
@@ -124,6 +142,9 @@ Fix: drop the `setup-android@v3` action. Discover the versioned `sdkmanager` pat
 - `gh run view 46667409841 --log-failed` → step 8 failure from `setup-android@v3` (`Failed to find package 'tools'`) (`evidence/workflow_sdk_failure.json`).
 - Fixed workflow re-parsed with PyYAML → OK, 10 steps.
 - Final run `46668283936` → `completed / success`, all 11 steps `success` (including `Run unit tests`, `Build debug APK`, `Upload APK artifact`), 1 artifact `akshara-adventure-debug` (`evidence/ci_success.json`). This confirms problems 2 and 3 are resolved and the app is built through GitHub Actions as originally requested.
+- `aapt2 dump badging` on that APK → `INTERNET` + `ACCESS_NETWORK_STATE` present; `manifest-merger-blame` attributes both to `onnxruntime-android:1.32.0`; 0 network-API matches in app source (`evidence/network_permissions.json`).
+- After `tools:node="remove"` fix, `./gradlew processDebugManifest` → final packaged manifest contains only `android.permission.DUMP` + `RECORD_AUDIO` (no `INTERNET`, no `ACCESS_NETWORK_STATE`).
+- `scripts/reproduce_problem.sh` reruns the diagnosis from pinned model assets; regenerated `evidence/reproduction.json` is byte-stable and still reports `problem_identified: true`.
 
 ---
 
@@ -135,8 +156,10 @@ Fix: drop the `setup-android@v3` action. Discover the versioned `sdkmanager` pat
 
 **Problem 3 (CI runtime):** `android-actions/setup-android@v3` fails on current `ubuntu-latest` because it installs the removed legacy `tools` package. Model generation already worked; only the SDK setup blocked the APK build. Identified from the failed-step log and fixed by using the runner’s preinstalled SDK.
 
+**Problem 4 (privacy / spec violation):** the CI-built APK declared `android.permission.INTERNET` and `ACCESS_NETWORK_STATE` — injected by manifest merging from `onnxruntime-android:1.32.0` — even though the design is fully offline with no `INTERNET` permission. The app source makes no network calls, so the permissions were unnecessary and contradicted the documented guarantee. Identified by inspecting the artifact with `aapt2 dump badging` and the merger blame report; fixed with `tools:node="remove"` and verified on the locally regenerated packaged manifest.
+
 Earlier secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed. Kotlin code compiles and unit tests pass locally (`BUILD SUCCESSFUL`).
 
-CI verification is complete: run `46668283936` finished `success` with all 11 steps passing and the `akshara-adventure-debug` APK artifact uploaded, so the "build the app through GitHub workflows" objective is now genuinely met (not merely claimed).
+CI verification is complete for the build pipeline: run `46668283936` finished `success` with all 11 steps passing and the `akshara-adventure-debug` APK artifact uploaded, so the "build the app through GitHub workflows" objective is genuinely met (not merely claimed). Inspecting that artifact exposed problem 4; its `tools:node="remove"` fix is verified locally on the regenerated packaged manifest and is committed so the next CI run produces an APK with no network permissions.
 
 Remaining work is a product fix, not problem identification: change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation), or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only. That fix is intentionally left undone here because the active objective is to **identify** the problem, which is fully evidenced above.
