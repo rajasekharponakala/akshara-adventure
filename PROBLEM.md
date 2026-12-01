@@ -23,6 +23,15 @@ Additional probe: padding the 0.2 s word with 200–800 ms of silence does **not
 
 Root cause: Gonthuka ASR is a wav2vec2 CTC model with 320× convolutional downsampling. A 0.2 s clip yields only 9 output frames, all decoded as the blank token. The model needs roughly ≥1 s of speech before it emits usable character posteriors. Vachik Spanda legitimately produces very short audio for isolated words.
 
+**Controlled confirmation of the causal mechanism** (speech length → CTC frames → decodability): ten Telugu utterances were synthesized with the exact Kotlin-equivalent TTS pipeline and transcribed with the INT8 ASR model, then scored with the app's real `TeluguText.isCloseMatch` (similarity ≥ 0.80).
+
+| Utterance class | Audio | CTC frames | Close-match result |
+|---|---|---:|---|
+| 6 isolated short words (current `speak` items) | 0.1–0.29 s | 4–14 | 0/6 (4 empty, 2 single-character noise) |
+| 6 validated phrase-length targets | 1.05–3.06 s | 52–152 | 6/6, similarity 0.875–1.0 |
+
+Examples: `నా పేరు రాజా.` (1.05 s, 52 frames, 1.0), `మీ పేరు ఏమిటి?` (1.08 s, 53 frames, 0.909), `నేను మీకు సహాయం చేస్తాను.` (1.92 s, 95 frames, 1.0), `ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.` (3.06 s, 152 frames, 1.0). One unvalidated candidate (`నమస్కారం, ఎలా ఉన్నారు?`) scored 0.778 — below threshold — which is why phrase targets must be validated rather than assumed. This controlled contrast confirms the problem is utterance length, not a Kotlin/TTS defect.
+
 This is **not a Kotlin implementation bug**: the app’s reconstructed TTS pipeline is bit-identical to the reference runtime for `అమ్మ` (`max_abs_diff = 0.0`, identical peak/RMS/length).
 
 Impact: every `speak` item in `app/src/main/assets/curriculum.json` is a single short word (`అమ్మ`, `ఆట`, `ఇల్లు`, `కల`, `కాల`, `కిల`). Each will be transcribed as empty or noise, so the learner always fails the speaking exercise. The Duolingo-style demo cannot show a successful speech round as designed.
