@@ -71,9 +71,17 @@ First compile exposed:
 - Conditioning output shape `(1, 1, 320)`; vocoder outputs `[(1,40), (1,256), (1,160), (1,128), (1,128), (1,164)]`.
 - TTS replica vs reference runtime: `max_abs_diff 0.0`.
 - ASR INT8 on ARM64: 0.013× real time on 14.6 s of audio; clean phrase CER 0%, numeric call-centre sentences 7.69% / 39.39% CER.
+- `gh repo view rajasekharponakala/akshara-adventure` → public repository `https://github.com/rajasekharponakala/akshara-adventure`.
+- `gh workflow list -R rajasekharponakala/akshara-adventure` → `.github/workflows/android.yml  active`.
+- `git status --short` → clean; `git log -1 --oneline` → `dc89a66 Add Akshara Adventure...`.
+- `scripts/diagnose_speech_loop.py` → `problem_identified: True`, 0/6 speak items match, control phrase matches. Saved in `evidence/reproduction.json`.
 
 ---
 
 ## 4. Conclusion
 
-**The identified problem is a model-level utterance-length mismatch that breaks the app’s speech-recognition feedback loop, compounded by the fact that the source has not yet been put on GitHub or built through GitHub Actions.** The app code now compiles and unit tests pass, but the curriculum must be changed to phrase-length speaking targets before the demo can work, and the GitHub/workflow part of the original build objective remains outstanding.
+**The identified problem is a model-level utterance-length mismatch that breaks the app’s “listen → speak → ASR feedback” loop.** Vachik Spanda TTS produces 0.1–0.29 s audio for the six isolated-word `speak` items, but Gonthuka ASR’s wav2vec2 CTC downsampling yields only 4–14 frames, so argmax decoding is dominated by the blank token: 0/6 transcripts match the target (4 empty, 2 single-character noise). A ~1 s punctuated phrase from the same TTS pipeline yields 52 frames and decodes correctly. This is not a Kotlin bug — the reconstructed TTS pipeline is bit-identical to the reference runtime (`max_abs_diff = 0.0`).
+
+The earlier build objective is also resolved: the source is in a public GitHub repository with an active Actions workflow that regenerates the pinned ONNX assets, runs unit tests, and builds/uploads the debug APK. Kotlin code compiles and unit tests pass (`BUILD SUCCESSFUL`). Secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed.
+
+Remaining work is a product fix, not problem identification: change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation), or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only.
