@@ -33,7 +33,15 @@ GitHub Actions runs the same steps on every push and uploads `app-debug.apk` as 
 
 ## Known problem
 
-The current `speak` curriculum uses isolated short words. Gonthuka ASR needs roughly ≥1 second / ~50 CTC frames and cannot transcribe 0.1–0.29 s clips. See [`PROBLEM.md`](PROBLEM.md) and `scripts/diagnose_speech_loop.py` for the reproducible evidence. Production lessons should use phrase-length speaking targets.
+The current `speak` curriculum uses isolated short words. Gonthuka ASR needs roughly ≥1 second / ~50 CTC frames and cannot transcribe 0.1–0.29 s clips. Production lessons should use phrase-length speaking targets.
+
+Reproduce the finding from a clean clone (regenerates pinned models if needed):
+
+```bash
+bash scripts/reproduce_problem.sh
+```
+
+This writes `evidence/reproduction.json` (`problem_identified: true`, 0/6 speak items match). Full analysis in [`PROBLEM.md`](PROBLEM.md), reproduction logic in `scripts/diagnose_speech_loop.py`, and CI/CI-fix evidence in `evidence/workflow_failure.json`, `evidence/workflow_sdk_failure.json`, `evidence/ci_success.json`.
 
 ## Licenses
 
