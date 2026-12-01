@@ -2,7 +2,7 @@
 
 Active objective: **Identify problem**
 
-Status: **Problem identified and evidenced below.**
+Status: **Two problems identified and evidenced below.** The primary functional defect is reproducible; a second defect (the CI workflow never runs) was found from GitHub run data and is fixed.
 
 ---
 
@@ -29,17 +29,19 @@ Impact: every `speak` item in `app/src/main/assets/curriculum.json` is a single 
 
 Fix required: use phrase-length targets (≥ ~1 s) for ASR-graded speaking exercises, or add a separate keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only.
 
+Reproduction: `scripts/diagnose_speech_loop.py` → `problem_identified: True`, 0/6 speak items match, 4 empty transcripts, control phrase `నా పేరు రాజా.` matches with 52 CTC frames. Saved in `evidence/reproduction.json`.
+
 ---
 
 ## 2. Secondary problems identified
 
-### 2.1 Original build objective (resolved)
+### 2.1 Original build objective (source on GitHub; CI broken — see 2.6)
 The earlier user objective was “Build the app. You GitHub for source and app development thru GitHub workflows.” Initially:
 - `git -C /home/raja/akshara-adventure status --short` → `fatal: not a git repository`
 - `gh repo view rajasekharponakala/akshara-adventure` → `Could not resolve to a Repository`
 - `.github/workflows` contained no files.
 
-Resolution: the source was committed to a public GitHub repository and `.github/workflows/android.yml` was added. CI regenerates the pinned ONNX assets, runs unit tests, and builds/uploads the debug APK. Evidence is shown in the final verification command output.
+Resolution of the *source* part: the source was committed to the public repository `https://github.com/rajasekharponakala/akshara-adventure` and `.github/workflows/android.yml` was added. However the workflow was **invalid YAML** and never actually ran (see 2.6), so the “app development thru GitHub workflows” part of the objective was not truly met until that fix.
 
 ### 2.2 Local Android toolchain mismatch
 This host is aarch64, but AGP’s AAPT2 is x86-64 only:
@@ -60,6 +62,34 @@ First compile exposed:
 ### 2.5 Model assets are generated, not committed
 `.gitignore` excludes `app/src/main/assets/models/`. The ASR INT8 model is 91.2 MiB and the TTS assets are 5.2 MiB; CI must regenerate them from pinned Hugging Face revisions before `assembleDebug`.
 
+### 2.6 GitHub Actions workflow never runs — invalid YAML (identified, fixed)
+A fresh check of `gh run list -R rajasekharponakala/akshara-adventure` showed **both** pushes failing:
+
+```text
+completed  failure  Finalize problem identification report ...  .github/workflows/android.yml  main  push  46666182082  0s
+completed  failure  Add Akshara Adventure: offline Telugu ...  .github/workflows/android.yml  main  push  46665483224  0s
+```
+
+Evidence that this is a workflow-file rejection, not a permissions or build failure:
+
+- `gh api repos/.../actions/permissions` → `{"enabled": true, "allowed_actions": "all"}` — Actions is enabled and all actions are allowed.
+- `gh api repos/.../actions/workflows/437073869` → `state: active` — GitHub detected the file.
+- `gh api repos/.../actions/runs/46666182082` → `conclusion: failure`, `created_at == run_started_at == updated_at` — failed instantly.
+- `gh api repos/.../actions/runs/46666182082/jobs` → `{"total_count": 0, "jobs": []}` — no job was ever created.
+- `gh run view ... --log` → `log not found` — consistent with an invalid workflow file.
+
+Root cause, confirmed by parsing the committed file with PyYAML:
+
+```text
+while parsing a block mapping, line 48, column 9, expected <block end>, but found '<scalar>'
+  in line 49, column 29:
+    run: "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager ...
+```
+
+Line 49 began a `run:` value with the double-quoted scalar `"$ANDROID_HOME"` immediately followed by `/cmdline-tools/...`; YAML rejects the extra content after the closing quote, so GitHub rejects the whole workflow at startup.
+
+Fix: use a YAML block scalar for that command. Re-validated with PyYAML — parses OK, `jobs: ['build']`, 12 steps. Full findings in `evidence/workflow_failure.json`.
+
 ---
 
 ## 3. Verification performed
@@ -71,17 +101,20 @@ First compile exposed:
 - Conditioning output shape `(1, 1, 320)`; vocoder outputs `[(1,40), (1,256), (1,160), (1,128), (1,128), (1,164)]`.
 - TTS replica vs reference runtime: `max_abs_diff 0.0`.
 - ASR INT8 on ARM64: 0.013× real time on 14.6 s of audio; clean phrase CER 0%, numeric call-centre sentences 7.69% / 39.39% CER.
-- `gh repo view rajasekharponakala/akshara-adventure` → public repository `https://github.com/rajasekharponakala/akshara-adventure`.
-- `gh workflow list -R rajasekharponakala/akshara-adventure` → `.github/workflows/android.yml  active`.
-- `git status --short` → clean; `git log -1 --oneline` → `dc89a66 Add Akshara Adventure...`.
-- `scripts/diagnose_speech_loop.py` → `problem_identified: True`, 0/6 speak items match, control phrase matches. Saved in `evidence/reproduction.json`.
+- `gh repo view rajasekharponakala/akshara-adventure` → public repository.
+- `gh workflow list` → `.github/workflows/android.yml  active`.
+- `scripts/diagnose_speech_loop.py` → `problem_identified: True`, 0/6 speak items match, control phrase matches (`evidence/reproduction.json`).
+- `gh run list` → two `completed/failure` runs in `0s` with `jobs: []`; `PyYAML` parse error at workflow line 49; Actions permissions enabled (`evidence/workflow_failure.json`).
+- Fixed workflow re-parsed with PyYAML → `OK`, `jobs: ['build']`, 12 steps.
 
 ---
 
 ## 4. Conclusion
 
-**The identified problem is a model-level utterance-length mismatch that breaks the app’s “listen → speak → ASR feedback” loop.** Vachik Spanda TTS produces 0.1–0.29 s audio for the six isolated-word `speak` items, but Gonthuka ASR’s wav2vec2 CTC downsampling yields only 4–14 frames, so argmax decoding is dominated by the blank token: 0/6 transcripts match the target (4 empty, 2 single-character noise). A ~1 s punctuated phrase from the same TTS pipeline yields 52 frames and decodes correctly. This is not a Kotlin bug — the reconstructed TTS pipeline is bit-identical to the reference runtime (`max_abs_diff = 0.0`).
+**Problem 1 (primary, functional):** a model-level utterance-length mismatch breaks the app’s “listen → speak → ASR feedback” loop. Vachik Spanda TTS produces 0.1–0.29 s audio for the six isolated-word `speak` items, but Gonthuka ASR’s wav2vec2 CTC downsampling yields only 4–14 frames, so argmax decoding is dominated by the blank token: 0/6 transcripts match the target (4 empty, 2 single-character noise). A ~1 s punctuated phrase from the same TTS pipeline yields 52 frames and decodes correctly. This is not a Kotlin bug — the reconstructed TTS pipeline is bit-identical to the reference runtime (`max_abs_diff = 0.0`).
 
-The earlier build objective is also resolved: the source is in a public GitHub repository with an active Actions workflow that regenerates the pinned ONNX assets, runs unit tests, and builds/uploads the debug APK. Kotlin code compiles and unit tests pass (`BUILD SUCCESSFUL`). Secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed.
+**Problem 2 (CI):** `.github/workflows/android.yml` was invalid YAML, so GitHub created a workflow run for every push but rejected it at startup — `completed/failure` in `0s` with `jobs: []` and no logs. The build-through-GitHub-Workflows objective therefore appeared done but was not. The defect was identified from GitHub run/API data, confirmed with a local YAML parse, and fixed with a block scalar.
 
-Remaining work is a product fix, not problem identification: change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation), or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only.
+Earlier secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed. Kotlin code compiles and unit tests pass (`BUILD SUCCESSFUL`).
+
+Remaining work is product-level, not problem identification: change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation), or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only. The corrected workflow must also complete a real CI run to produce `akshara-adventure-debug.apk`.

@@ -1,0 +1,26 @@
+{
+  "identified_problem": ".github/workflows/android.yml is invalid YAML; every push run completes as failure in 0s with jobs=[] and no logs.",
+  "root_cause": "Line 49 'run:' value began with a double-quoted scalar \"$ANDROID_HOME\" immediately followed by /cmdline-tools/...; YAML rejects the extra content after the closing quote, so GitHub rejects the whole workflow at startup.",
+  "bad_line_original": "        run: \"$ANDROID_HOME\"/cmdline-tools/latest/bin/sdkmanager \"platform-tools\" \"platforms;android-35\" \"build-tools;35.0.0\"",
+  "yaml_parse_error_of_committed_file": "while parsing a block mapping   in \"<unicode string>\", line 48, column 9:           - name: Install Android packages             ^ expected <block end>, but found '<scalar>'   in \"<unicode string>\", line 49, column 29:             run: \"$ANDROID_HOME\"/cmdline-tools/latest/bin/sdkman ...                                  ^",
+  "actions_permissions": {
+    "enabled": true,
+    "allowed_actions": "all",
+    "sha_pinning_required": false
+  },
+  "workflow_state": "active",
+  "failed_run": {
+    "id": 46666182082,
+    "status": "completed",
+    "conclusion": "failure",
+    "event": "push",
+    "head_sha": "9d361000163af3fd5a18144eece6c04bf61e6fe1",
+    "created_at": "2026-12-01T14:20:06Z",
+    "run_started_at": "2026-12-01T14:20:06Z",
+    "updated_at": "2026-12-01T14:20:06Z"
+  },
+  "jobs_total_count": 0,
+  "run_log": "log not found - no job was ever created",
+  "fix": "Use a YAML block scalar for the sdkmanager command; re-validated with PyYAML (parses OK, 1 job, 12 steps).",
+  "runs_list_at_discovery": "completed\tfailure\tFinalize problem identification report with resolved build evidence\t.github/workflows/android.yml\tmain\tpush\t46666182082\t0s\t2026-12-01T14:20:06Z\ncompleted\tfailure\tAdd Akshara Adventure: offline Telugu TTS/ASR Android demo with CI wo…\t.github/workflows/android.yml\tmain\tpush\t46665483224\t0s\t2026-12-01T14:16:25Z"
+}
