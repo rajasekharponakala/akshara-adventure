@@ -29,7 +29,16 @@ mkdir -p "$WORK_DIR" "$OUT_DIR/asr" "$OUT_DIR/tts"
   --output "$WORK_DIR/asr-int8"
 
 cp "$WORK_DIR/asr-int8/model_quantized.onnx" "$OUT_DIR/asr/model_quantized.onnx"
-cp "$WORK_DIR/asr-source/vocab.json" "$OUT_DIR/asr/vocab.json"
+
+# The model has 84 output classes but its tokenizer is split across vocab.json
+# (ids 0-67) and added_tokens.json (ids 68-82: digits, punctuation, Telugu
+# marks). The app loads one vocab.json, so merge them into a single complete
+# token->id map; otherwise every id >= 68 is silently dropped by the decoder.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+python3 "$SCRIPT_DIR/merge_asr_vocab.py" \
+  "$WORK_DIR/asr-source/vocab.json" \
+  "$WORK_DIR/asr-source/added_tokens.json" \
+  "$OUT_DIR/asr/vocab.json"
 
 "$HF_BIN" download "$TTS_ID" --revision "$TTS_REV" --local-dir "$WORK_DIR/tts-source"
 for name in config.json tokenizer.json encoder.onnx decoder.onnx conditioning.onnx vocoder_step.onnx; do

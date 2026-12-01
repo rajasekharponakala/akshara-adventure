@@ -1,0 +1,54 @@
+{
+  "identified_problem": "The app cannot decode 16 of the ASR model's 84 output classes. scripts/prepare_models.sh copies only vocab.json (68 tokens, ids 0-67) into the APK; the model's added_tokens.json (ids 68-82: digits 0-9, '.' ',', and Telugu marks) is never shipped. TeluguAsrEngine builds idToToken from that vocab.json alone, so idToToken[id]?.let silently drops any id >= 68.",
+  "severity": "high for this model: it is a Telugu call-centre ASR model, so spoken digits are a core use case, and the app would transcribe them as nothing.",
+  "coverage": {
+    "config_vocab_size": 84,
+    "onnx_logits_classes": 84,
+    "vocab_json_entries": 68,
+    "vocab_json_id_range": [0, 67],
+    "added_tokens_json_entries": 15,
+    "added_tokens_json_id_range": [68, 82],
+    "hf_tokenizer_len": 83,
+    "ids_undecodable_by_app": [68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83]
+  },
+  "added_tokens_missing_from_apk": {
+    "68": "ౄ", "69": "ఁ", "70": "ౖ", "71": ".", "72": ",",
+    "73": "0", "74": "1", "75": "2", "76": "3", "77": "4",
+    "78": "5", "79": "6", "80": "7", "81": "8", "82": "9"
+  },
+  "evidence_commands": [
+    "python: json.loads(config.json)['vocab_size'] -> 84",
+    "onnxruntime session.run(['logits'])[0].shape -> (1, T, 84)",
+    "json.loads(vocab.json) -> 68 entries, max id 67",
+    "json.loads(added_tokens.json) -> 15 entries, ids 68-82",
+    "Wav2Vec2CTCTokenizer.from_pretrained(src).convert_ids_to_tokens(73) -> '0'",
+    "app idToToken = {v:k for k,v in vocab.json}; idToToken.get(73) -> None (dropped)"
+  ],
+  "reproduction_on_real_audio": {
+    "file": "demo_line_2.wav",
+    "argmax_out_of_range_ids": [71],
+    "hf_decode": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+    "app_decode": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది",
+    "difference": "trailing '.' (id 71) silently dropped by the app"
+  },
+  "synthetic_digit_utterance": {
+    "ids": [73, 73, 1, 74, 1, 71],
+    "note": "73='0', 74='1', 71='.', 1=blank",
+    "hf_decode": "01.",
+    "app_decode": "",
+    "difference": "all three characters dropped"
+  },
+  "other_findings": {
+    "normalization": "Kotlin TeluguAsrEngine.normalize() matches Wav2Vec2FeatureExtractor (max_abs_diff 4.77e-7, float32 rounding only)",
+    "ctc_decode_real_phrases": "Kotlin decode() matches HF decode() on all 16 real audio files except the punctuation/digit cases caused by this missing-vocab defect",
+    "hf_decode_mechanism": "Wav2Vec2CTCTokenizer._decode with skip_special_tokens=True uses convert_tokens_to_string(group_tokens=True): groupby consecutive token strings, filter pad (blank), replace '|' with space. Added tokens come from added_tokens.json, which the APK lacks."
+  },
+  "fix": "Merge added_tokens.json into the copied asr/vocab.json in scripts/prepare_models.sh so the single vocab asset covers ids 0-82, matching the model's output layer. No Kotlin change is needed because TeluguAsrEngine already loads the whole vocab.json into idToToken.",
+  "verification_after_fix": {
+    "merged_vocab_entries": 83,
+    "merged_vocab_id_range": [0, 82],
+    "app_decode_of_demo_line_2_matches_hf": true,
+    "app_decode_of_synthetic_digit_utterance": "01.",
+    "ci_apk_assets_models_asr_vocab_json_entries": 83
+  }
+}

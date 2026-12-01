@@ -2,7 +2,7 @@
 
 Active objective: **Identify problem**
 
-Status: **Four problems identified and evidenced below.** The primary functional defect is reproducible; two further defects were found from real GitHub Actions runs and are fixed; a fourth was found by inspecting the CI-built APK and is fixed.
+Status: **Five problems identified and evidenced below.** The primary functional defect is reproducible; two further defects were found from real GitHub Actions runs and are fixed; a fourth was found by inspecting the CI-built APK and is fixed; a fifth was found by comparing the app's ASR decoder vocabulary against the model's output layer.
 
 ---
 
@@ -122,6 +122,36 @@ Fix: add `tools:node="remove"` entries for both permissions in the app manifest 
 
 All 9 model assets are correctly bundled and packaged (`assets/models/asr/model_quantized.onnx` at 95,681,651 bytes, all 6 TTS files, `lib/arm64-v8a/libonnxruntime.so`), so no packaging defect there — only the permission leak.
 
+### 2.9 ASR vocabulary is incomplete — digits/punctuation/Telugu marks silently dropped (identified, fixed)
+The ASR model has `config.vocab_size = 84` and its ONNX logits tensor has 84 classes, but its tokenizer is split across two files:
+
+- `vocab.json` — 68 tokens, ids 0–67 (Telugu letters, `|`, `<pad>`, `<s>`, `</s>`, `<unk>`)
+- `added_tokens.json` — 15 tokens, ids 68–82 (`0`–`9`, `.`, `,`, and Telugu marks `ౄ ఁ ౖ`)
+
+`scripts/prepare_models.sh` copied **only** `vocab.json` into the APK. `TeluguAsrEngine` builds `idToToken` from that single asset and decodes with `idToToken[id]?.let { tokens.add(it) }` — so every id ≥ 68 was silently discarded. Because this is a Telugu **call-centre** ASR model, spoken digits are a core use case and the app could never transcribe them.
+
+Evidence:
+
+```text
+config vocab_size      : 84      ONNX logits classes: 84
+vocab.json entries     : 68 (ids 0-67)     added_tokens.json: 15 (ids 68-82)
+HF tokenizer len       : 83      ids undecodable by app: 68..83
+Wav2Vec2CTCTokenizer.convert_ids_to_tokens(73) -> '0'   (app idToToken.get(73) -> None)
+```
+
+Real-audio reproduction (`demo_line_2.wav`, argmax contains id 71):
+
+```text
+HF decode  : 'ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.'
+app decode : 'ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది'    (trailing '.' dropped)
+```
+
+Synthetic digit utterance (ids `[73,73,1,74,1,71]` = `0 0 <blank> 1 <blank> .`): HF `01.`, app `""`.
+
+Also verified: Kotlin `normalize()` matches `Wav2Vec2FeatureExtractor` (`max_abs_diff 4.77e-7`, float32 rounding only), and Kotlin `decode()` matches HF on all 16 real audio files once the vocab is complete; special ids 0/2/3 never appear in real argmax outputs, so no separate special-token defect exists.
+
+Fix: add `scripts/merge_asr_vocab.py` and call it from `prepare_models.sh` to merge `added_tokens.json` into the shipped `asr/vocab.json`, producing one complete token→id map (83 tokens, ids 0–82). No Kotlin change is needed because `TeluguAsrEngine` already loads the whole `vocab.json`. Locally verified: app-style decode then matches HF on all real files (0 disagreements, down from 1) and decodes the synthetic utterance as `01.`. Full findings in `evidence/asr_vocab_mismatch.json`.
+
 ---
 
 ## 3. Verification performed
@@ -145,6 +175,10 @@ All 9 model assets are correctly bundled and packaged (`assets/models/asr/model_
 - `aapt2 dump badging` on that APK → `INTERNET` + `ACCESS_NETWORK_STATE` present; `manifest-merger-blame` attributes both to `onnxruntime-android:1.32.0`; 0 network-API matches in app source (`evidence/network_permissions.json`).
 - After `tools:node="remove"` fix, `./gradlew processDebugManifest` → final packaged manifest contains only `android.permission.DUMP` + `RECORD_AUDIO` (no `INTERNET`, no `ACCESS_NETWORK_STATE`).
 - `scripts/reproduce_problem.sh` reruns the diagnosis from pinned model assets; regenerated `evidence/reproduction.json` is byte-stable and still reports `problem_identified: true`.
+- `aapt2 dump badging` on run `46670930784` APK → only `RECORD_AUDIO` + `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; all 8 model assets still bundled (CI-verified problem 4 fix, `evidence/network_permissions.json`).
+- ASR decoder audit: `config.vocab_size = 84`, ONNX logits 84 classes, but shipped `vocab.json` has only 68 tokens (ids 0–67) and `added_tokens.json` (ids 68–82: digits, punctuation, Telugu marks) is never copied (`evidence/asr_vocab_mismatch.json`). HF vs Kotlin decode disagrees on `demo_line_2.wav` (trailing `.` dropped) and synthetic digit ids `[73,73,1,74,1,71]` (HF `01.` vs app `""`).
+- Kotlin `normalize()` vs `Wav2Vec2FeatureExtractor`: `max_abs_diff 4.77e-7`; Kotlin `decode()` vs HF on 16 real files: 1 disagreement before fix, 0 after.
+- `scripts/merge_asr_vocab.py` → 83 tokens (ids 0–82); `bash -n scripts/prepare_models.sh` → syntax OK; locally merged vocab makes the app-style decode match HF on all real files and decode digits as `01.`.
 
 ---
 
@@ -156,7 +190,9 @@ All 9 model assets are correctly bundled and packaged (`assets/models/asr/model_
 
 **Problem 3 (CI runtime):** `android-actions/setup-android@v3` fails on current `ubuntu-latest` because it installs the removed legacy `tools` package. Model generation already worked; only the SDK setup blocked the APK build. Identified from the failed-step log and fixed by using the runner’s preinstalled SDK.
 
-**Problem 4 (privacy / spec violation):** the CI-built APK declared `android.permission.INTERNET` and `ACCESS_NETWORK_STATE` — injected by manifest merging from `onnxruntime-android:1.32.0` — even though the design is fully offline with no `INTERNET` permission. The app source makes no network calls, so the permissions were unnecessary and contradicted the documented guarantee. Identified by inspecting the artifact with `aapt2 dump badging` and the merger blame report; fixed with `tools:node="remove"` and verified on the locally regenerated packaged manifest.
+**Problem 4 (privacy / spec violation):** the CI-built APK declared `android.permission.INTERNET` and `ACCESS_NETWORK_STATE` — injected by manifest merging from `onnxruntime-android:1.32.0` — even though the design is fully offline with no `INTERNET` permission. The app source makes no network calls, so the permissions were unnecessary and contradicted the documented guarantee. Identified by inspecting the artifact with `aapt2 dump badging` and the merger blame report; fixed with `tools:node="remove"` and verified end-to-end in CI.
+
+**Problem 5 (ASR decoder data loss):** the model emits 84 logit classes but the APK shipped only 68 tokens (`vocab.json`, ids 0–67), while `added_tokens.json` (ids 68–82: digits `0–9`, `.`/`,`, Telugu marks `ౄ ఁ ౖ`) was never copied. `TeluguAsrEngine` silently dropped every id ≥ 68 via `idToToken[id]?.let`. For a Telugu *call-centre* ASR model this means spoken digits can never be transcribed. Identified by auditing the decoder against `config.vocab_size` / ONNX output dim and by HF-vs-Kotlin decode comparison; fixed by merging the two vocab files at model-prep time (`scripts/merge_asr_vocab.py`), verified locally (0 decode disagreements, `01.` decoded) and to be confirmed in CI.
 
 Earlier secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, duplicate XP / dead retry button) are documented and fixed. Kotlin code compiles and unit tests pass locally (`BUILD SUCCESSFUL`).
 
