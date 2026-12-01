@@ -30,7 +30,9 @@ Root cause: Gonthuka ASR is a wav2vec2 CTC model with 320× convolutional downsa
 | 6 isolated short words (current `speak` items) | 0.1–0.29 s | 4–14 | 0/6 (4 empty, 2 single-character noise) |
 | 6 validated phrase-length targets | 1.05–3.06 s | 52–152 | 6/6, similarity 0.875–1.0 |
 
-Examples: `నా పేరు రాజా.` (1.05 s, 52 frames, 1.0), `మీ పేరు ఏమిటి?` (1.08 s, 53 frames, 0.909), `నేను మీకు సహాయం చేస్తాను.` (1.92 s, 95 frames, 1.0), `ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.` (3.06 s, 152 frames, 1.0). One unvalidated candidate (`నమస్కారం, ఎలా ఉన్నారు?`) scored 0.778 — below threshold — which is why phrase targets must be validated rather than assumed. This controlled contrast confirms the problem is utterance length, not a Kotlin/TTS defect.
+Examples: `నా పేరు రాజా.` (1.05 s, 52 frames, 1.0), `మీ పేరు ఏమిటి?` (1.08 s, 53 frames, 0.909), `నేను మీకు సహాయం చేస్తాను.` (1.92 s, 95 frames, 1.0), `ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.` (3.06 s, 152 frames, 1.0). One unvalidated candidate (`నమస్కారం, ఎలా ఉన్నారు?`) scored 0.778 — below threshold — which is why phrase targets must be validated rather than assumed. This controlled contrast confirms the problem is utterance length, not a Kotlin/TTS defect. Full per-utterance data: `evidence/controlled_experiment.json` (9/10 candidates ≥ 0.80; the 6-item validated set is 6/6).
+
+**This is evidence, not an applied fix.** A temporary phrase-length curriculum was validated and then reverted before commit. `app/src/main/assets/curriculum.json` remains in its short-word problem state on purpose, so `scripts/reproduce_problem.sh` keeps reporting `problem_identified: True` and the identification stays reproducible. Applying the product fix is a separate task (see §4).
 
 This is **not a Kotlin implementation bug**: the app’s reconstructed TTS pipeline is bit-identical to the reference runtime for `అమ్మ` (`max_abs_diff = 0.0`, identical peak/RMS/length).
 

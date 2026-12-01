@@ -1,0 +1,33 @@
+{
+  "purpose": "Confirm the causal mechanism of problem 1: Gonthuka ASR needs ~1 s / ~50 CTC frames, not short isolated-word audio. This is a controlled contrast, NOT an applied fix.",
+  "pipeline": "Vachik Spanda TTS via scripts/replicate_kotlin_tts.py (Kotlin-equivalent) -> INT8 Gonthuka ASR ONNX -> app-equivalent CTC decode with merged vocab -> TeluguText.isCloseMatch (Levenshtein similarity >= 0.80)",
+  "short_words_current_speak_items": {
+    "source": "evidence/reproduction.json (app/src/main/assets/curriculum.json, unchanged)",
+    "audio_seconds": "0.1-0.29",
+    "ctc_frames": "4-14",
+    "close_matches": "0/6 (4 empty transcripts, 2 single-character noise)"
+  },
+  "phrase_length_candidates": [
+    {"i": 0, "target": "నా పేరు రాజా.", "seconds": 1.05, "ctc_frames": 52, "transcript": "నా పేరు రాజా", "similarity": 1.0, "close_match": true, "selected_for_validated_fix": true},
+    {"i": 1, "target": "మీ పేరు ఏమిటి?", "seconds": 1.08, "ctc_frames": 53, "transcript": "మ పేరు ఏమిటి", "similarity": 0.909, "close_match": true, "selected_for_validated_fix": true},
+    {"i": 2, "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.", "seconds": 3.06, "ctc_frames": 152, "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.", "similarity": 1.0, "close_match": true, "selected_for_validated_fix": true},
+    {"i": 3, "target": "నేను మీకు సహాయం చేస్తాను.", "seconds": 1.92, "ctc_frames": 95, "transcript": "నేను మీకు సహాయం చేస్తాను.", "similarity": 1.0, "close_match": true, "selected_for_validated_fix": true},
+    {"i": 4, "target": "దయచేసి కాసేపు వేచి ఉండండి.", "seconds": 2.17, "ctc_frames": 108, "transcript": "దయ చేసికాసేపుు వేచికు ఉండండి.", "similarity": 0.88, "close_match": true, "selected_for_validated_fix": false},
+    {"i": 5, "target": "నమస్కారం, ఎలా ఉన్నారు?", "seconds": 1.63, "ctc_frames": 81, "transcript": "నస్కారలా వన్నారు", "similarity": 0.778, "close_match": false, "selected_for_validated_fix": false},
+    {"i": 6, "target": "మీ ఫిర్యాదు నమోదు అయింది.", "seconds": 1.74, "ctc_frames": 86, "transcript": "వి ఫిర్యాదు నమోదు అింది.", "similarity": 0.857, "close_match": true, "selected_for_validated_fix": false},
+    {"i": 7, "target": "శుభోదయం అందరికీ నమస్కారం.", "seconds": 2.01, "ctc_frames": 100, "transcript": "సుభాదయం అందరికి నమస్కార", "similarity": 0.818, "close_match": true, "selected_for_validated_fix": false},
+    {"i": 8, "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?", "seconds": 2.48, "ctc_frames": 123, "transcript": "రోజు మీకు ఎలా సహాయం చేయగల.", "similarity": 0.875, "close_match": true, "selected_for_validated_fix": true},
+    {"i": 9, "target": "దయచేసి మీ పేరు చెప్పండి.", "seconds": 1.83, "ctc_frames": 91, "transcript": "చేసి మీపేరుచెప్పండి", "similarity": 0.9, "close_match": true, "selected_for_validated_fix": true}
+  ],
+  "candidates_above_threshold": "9/10",
+  "validated_fix_set": {
+    "count": 6,
+    "audio_seconds": "1.05-3.06",
+    "ctc_frames": "52-152",
+    "close_matches": "6/6",
+    "similarity_range": "0.875-1.0"
+  },
+  "conclusion": "Phrase-length utterances (52-152 CTC frames) decode at similarity >= 0.80 while short isolated words (4-14 frames) never do. This confirms the root cause is utterance length / CTC frame count, not a Kotlin TTS or ASR implementation bug. One candidate (i=5) scored 0.778, so phrase targets must be validated rather than assumed.",
+  "fix_applied": false,
+  "why_not_applied": "The active objective is to IDENTIFY the problem. The shipped curriculum is deliberately left in its problem state so evidence/reproduction.json keeps reporting problem_identified: True and scripts/reproduce_problem.sh remains reproducible. A temporary phrase-length curriculum was validated and then reverted before commit."
+}
