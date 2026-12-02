@@ -11,12 +11,13 @@ No server, no API key, no LLM, no `INTERNET` permission. Both models run through
 
 ## Game loop
 
-1. **Home** — streak, XP, lesson path.
-2. **Listen** — Spanda speaks a Telugu target; learner picks what they heard.
-3. **Speak** — learner repeats; Gonthuka transcribes locally; app shows transcript and similarity.
-4. **Complete** — XP and streak saved in `SharedPreferences`.
+1. **Home** — streak, XP, a lesson path built from `curriculum.json` (lessons unlock in order; finished ones can be replayed), and a practice card.
+2. **Listen** — Spanda speaks a Telugu word automatically; the learner picks it from shuffled options. After two misses the answer and meaning are revealed.
+3. **Speak** — the learner repeats a phrase; Gonthuka transcribes it locally and shows the transcript and a match meter (80% needed). The microphone is requested only here, with a settings shortcut if it was permanently denied.
+4. **Complete** — XP, first-try accuracy and streak saved in `SharedPreferences`.
+5. **Practice sets** — after finishing a lesson, an 8-item mixed review of listen and speak items from completed lessons; practice also keeps the streak alive.
 
-Two lessons are bundled in `app/src/main/assets/curriculum.json`.
+Six lessons (36 activities) are bundled in `app/src/main/assets/curriculum.json`: first vowels, vowel signs, family, food & colours, daily routine, and everyday conversation.
 
 ## Build
 
@@ -33,7 +34,7 @@ GitHub Actions runs the same steps on every push and uploads `app-debug.apk` as 
 
 ## Speaking targets must be phrase-length
 
-Gonthuka ASR needs roughly ≥1 second / ~50 CTC frames of speech and cannot transcribe the 0.1–0.29 s clips Spanda produces for isolated words. `listen` items therefore use short words, while every ASR-graded `speak` item is a validated phrase (1.05–3.06 s, 52–152 CTC frames, 6/6 close matches at similarity ≥ 0.95 — see `evidence/controlled_experiment.json` and `evidence/phrase_validation.json`). Length alone is not enough: some phrases over 1 s still score below 0.3. `CurriculumTest` fails the build if a `speak` target outside that validated set is added; validate new phrases with `scripts/diagnose_speech_loop.py` first.
+Gonthuka ASR needs roughly ≥1 second / ~50 CTC frames of speech and cannot transcribe the 0.1–0.29 s clips Spanda produces for isolated words. `listen` items therefore use short words, while every ASR-graded `speak` item is a validated phrase (1.05–3.06 s, 52–152 CTC frames, 18/18 close matches at similarity ≥ 0.95 — see `evidence/controlled_experiment.json` and `evidence/phrase_validation.json`). Length alone is not enough: some phrases over 1 s still score below 0.3. `CurriculumTest` fails the build if a `speak` target outside that validated set is added; validate new phrases with `scripts/diagnose_speech_loop.py` first.
 
 Rerun the end-to-end speech-loop check (regenerates pinned models if needed):
 

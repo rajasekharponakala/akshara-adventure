@@ -1,110 +1,416 @@
 {
-  "purpose": "Replace the two borderline speak targets (మీ పేరు ఏమిటి? 0.818, దయచేసి మీ పేరు చెప్పండి. 0.800 on x86-64) with phrases that clear the 0.80 close-match threshold by a wide margin.",
-  "pipeline": "scripts/diagnose_speech_loop.py: Kotlin-equivalent Spanda TTS -> INT8 (arm64-quantized) Gonthuka ASR run on x86-64 -> app-equivalent TeluguText.similarity",
-  "host": "x86_64; INT8 kernels differ slightly from ARM64, where the replaced phrases scored 0.909/0.90",
-  "candidates": [
+  "batches": [
     {
-      "target": "నా పేరు సీత.",
-      "seconds": 1.06,
-      "ctc_frames": 52,
-      "transcript": "నా పేరు సీత",
-      "similarity": 1.0
+      "purpose": "Replace the two borderline speak targets (మీ పేరు ఏమిటి? 0.818, దయచేసి మీ పేరు చెప్పండి. 0.800 on x86-64) with phrases that clear the 0.80 close-match threshold by a wide margin.",
+      "pipeline": "scripts/diagnose_speech_loop.py: Kotlin-equivalent Spanda TTS -> INT8 (arm64-quantized) Gonthuka ASR run on x86-64 -> app-equivalent TeluguText.similarity",
+      "host": "x86_64; INT8 kernels differ slightly from ARM64, where the replaced phrases scored 0.909/0.90",
+      "candidates": [
+        {
+          "target": "నా పేరు సీత.",
+          "seconds": 1.06,
+          "ctc_frames": 52,
+          "transcript": "నా పేరు సీత",
+          "similarity": 1.0
+        },
+        {
+          "target": "మీరు ఎలా ఉన్నారు?",
+          "seconds": 1.21,
+          "ctc_frames": 60,
+          "transcript": "మీరు ఎలావన్నారు.",
+          "similarity": 0.929
+        },
+        {
+          "target": "నేను బాగున్నాను.",
+          "seconds": 1.16,
+          "ctc_frames": 57,
+          "transcript": "నేనుబాగున్నాు",
+          "similarity": 0.929
+        },
+        {
+          "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+          "seconds": 2.01,
+          "ctc_frames": 100,
+          "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+          "similarity": 1.0
+        },
+        {
+          "target": "అమ్మ ఇంట్లో ఉంది.",
+          "seconds": 1.17,
+          "ctc_frames": 58,
+          "transcript": "్మ క కద",
+          "similarity": 0.214
+        },
+        {
+          "target": "మనం ఆట ఆడుదాం.",
+          "seconds": 1.31,
+          "ctc_frames": 65,
+          "transcript": "మనపట డుదా",
+          "similarity": 0.636
+        },
+        {
+          "target": "ఇది మా ఇల్లు.",
+          "seconds": 0.81,
+          "ctc_frames": 40,
+          "transcript": "పల్",
+          "similarity": 0.2
+        },
+        {
+          "target": "మా ఇల్లు చాలా పెద్దది.",
+          "seconds": 1.47,
+          "ctc_frames": 73,
+          "transcript": "్ చల ప్",
+          "similarity": 0.278
+        },
+        {
+          "target": "నాకు తెలుగు అంటే ఇష్టం.",
+          "seconds": 1.68,
+          "ctc_frames": 83,
+          "transcript": "నాకు తెలుగు అంటే ఇష్టం.",
+          "similarity": 1.0
+        },
+        {
+          "target": "రేపు మళ్ళీ కలుద్దాం.",
+          "seconds": 1.42,
+          "ctc_frames": 70,
+          "transcript": "ర మళ్లి కలుద్దా",
+          "similarity": 0.647
+        },
+        {
+          "target": "దయచేసి కాసేపు వేచి ఉండండి.",
+          "seconds": 2.17,
+          "ctc_frames": 108,
+          "transcript": "తయ చి కాసేపు వే్చిు ఉండండి.",
+          "similarity": 0.773
+        },
+        {
+          "target": "మీ ఫిర్యాదు నమోదు అయింది.",
+          "seconds": 1.74,
+          "ctc_frames": 86,
+          "transcript": "మ పిరయాదు నమోదు అింది.",
+          "similarity": 0.81
+        },
+        {
+          "target": "మీది ఏ ఊరు?",
+          "seconds": 0.87,
+          "ctc_frames": 43,
+          "transcript": "ప ప",
+          "similarity": 0.0
+        },
+        {
+          "target": "మీ పేరు ఏమిటి అండి?",
+          "seconds": 1.39,
+          "ctc_frames": 69,
+          "transcript": "పరు మిటి ి",
+          "similarity": 0.533
+        }
+      ],
+      "selected": [
+        "నేను తెలుగు నేర్చుకుంటున్నాను.",
+        "నాకు తెలుగు అంటే ఇష్టం."
+      ],
+      "finding": "Duration alone does not predict success: several >1 s phrases (e.g. అమ్మ ఇంట్లో ఉంది., 1.17 s) score 0.2-0.3, so every speak target must be validated."
     },
     {
-      "target": "మీరు ఎలా ఉన్నారు?",
-      "seconds": 1.21,
-      "ctc_frames": 60,
-      "transcript": "మీరు ఎలావన్నారు.",
-      "similarity": 0.929
-    },
-    {
-      "target": "నేను బాగున్నాను.",
-      "seconds": 1.16,
-      "ctc_frames": 57,
-      "transcript": "నేనుబాగున్నాు",
-      "similarity": 0.929
-    },
-    {
-      "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
-      "seconds": 2.01,
-      "ctc_frames": 100,
-      "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
-      "similarity": 1.0
-    },
-    {
-      "target": "అమ్మ ఇంట్లో ఉంది.",
-      "seconds": 1.17,
-      "ctc_frames": 58,
-      "transcript": "్మ క కద",
-      "similarity": 0.214
-    },
-    {
-      "target": "మనం ఆట ఆడుదాం.",
-      "seconds": 1.31,
-      "ctc_frames": 65,
-      "transcript": "మనపట డుదా",
-      "similarity": 0.636
-    },
-    {
-      "target": "ఇది మా ఇల్లు.",
-      "seconds": 0.81,
-      "ctc_frames": 40,
-      "transcript": "పల్",
-      "similarity": 0.2
-    },
-    {
-      "target": "మా ఇల్లు చాలా పెద్దది.",
-      "seconds": 1.47,
-      "ctc_frames": 73,
-      "transcript": "్ చల ప్",
-      "similarity": 0.278
-    },
-    {
-      "target": "నాకు తెలుగు అంటే ఇష్టం.",
-      "seconds": 1.68,
-      "ctc_frames": 83,
-      "transcript": "నాకు తెలుగు అంటే ఇష్టం.",
-      "similarity": 1.0
-    },
-    {
-      "target": "రేపు మళ్ళీ కలుద్దాం.",
-      "seconds": 1.42,
-      "ctc_frames": 70,
-      "transcript": "ర మళ్లి కలుద్దా",
-      "similarity": 0.647
-    },
-    {
-      "target": "దయచేసి కాసేపు వేచి ఉండండి.",
-      "seconds": 2.17,
-      "ctc_frames": 108,
-      "transcript": "తయ చి కాసేపు వే్చిు ఉండండి.",
-      "similarity": 0.773
-    },
-    {
-      "target": "మీ ఫిర్యాదు నమోదు అయింది.",
-      "seconds": 1.74,
-      "ctc_frames": 86,
-      "transcript": "మ పిరయాదు నమోదు అింది.",
-      "similarity": 0.81
-    },
-    {
-      "target": "మీది ఏ ఊరు?",
-      "seconds": 0.87,
-      "ctc_frames": 43,
-      "transcript": "ప ప",
-      "similarity": 0.0
-    },
-    {
-      "target": "మీ పేరు ఏమిటి అండి?",
-      "seconds": 1.39,
-      "ctc_frames": 69,
-      "transcript": "పరు మిటి ి",
-      "similarity": 0.533
+      "purpose": "Speak targets for the four new practice lessons (family, food & colours, daily routine, conversation). Selected only candidates scoring >= 0.95.",
+      "pipeline": "scripts/diagnose_speech_loop.py: Kotlin-equivalent Spanda TTS -> INT8 (arm64-quantized) Gonthuka ASR run on x86-64 -> app-equivalent TeluguText.similarity",
+      "host": "x86_64; INT8 kernels differ slightly from ARM64, where the replaced phrases scored 0.909/0.90",
+      "candidates": [
+        {
+          "target": "నాకు ఒక అక్క ఉంది.",
+          "seconds": 1.36,
+          "ctc_frames": 67,
+          "transcript": "నాకు ఒక అక్క ఉంది",
+          "similarity": 1.0
+        },
+        {
+          "target": "నాకు మామిడి పండు ఇష్టం.",
+          "seconds": 1.76,
+          "ctc_frames": 87,
+          "transcript": "నాకుమామిడి పండు ఇష్టం",
+          "similarity": 1.0
+        },
+        {
+          "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+          "seconds": 2.1,
+          "ctc_frames": 104,
+          "transcript": "నాకు రెండు పుస్తకాలు కావాలి.",
+          "similarity": 1.0
+        },
+        {
+          "target": "నాకు పసుపు రంగు ఇష్టం.",
+          "seconds": 1.72,
+          "ctc_frames": 85,
+          "transcript": "నాకు పసుపు రంగు ఇష్టం",
+          "similarity": 1.0
+        },
+        {
+          "target": "నేను బడికి వెళ్తున్నాను.",
+          "seconds": 1.57,
+          "ctc_frames": 78,
+          "transcript": "నేను బడికి వెళ్తున్నాను.",
+          "similarity": 1.0
+        },
+        {
+          "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+          "seconds": 2.33,
+          "ctc_frames": 116,
+          "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+          "similarity": 1.0
+        },
+        {
+          "target": "మేము సాయంత్రం ఆడుకుంటాము.",
+          "seconds": 1.91,
+          "ctc_frames": 95,
+          "transcript": "మేము సాయంత్రం ఆడుకుంటాము.",
+          "similarity": 1.0
+        },
+        {
+          "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+          "seconds": 2.04,
+          "ctc_frames": 101,
+          "transcript": "నేను ఇప్పుడుపని్ చేస్తున్నాను.",
+          "similarity": 0.963
+        },
+        {
+          "target": "నేను ఉదయం ఆరు గంటలకు లేస్తాను.",
+          "seconds": 2.49,
+          "ctc_frames": 124,
+          "transcript": "నేను ఉదయం ఆ6ు గంటలకు లేస్తాను.",
+          "similarity": 0.96
+        },
+        {
+          "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+          "seconds": 2.1,
+          "ctc_frames": 104,
+          "transcript": "తయ చేసి నెమ్మదిగా మాట్లాడండి.",
+          "similarity": 0.96
+        },
+        {
+          "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+          "seconds": 1.98,
+          "ctc_frames": 98,
+          "transcript": "పువ్వు ఎరుపు రంగులో ఉంది.",
+          "similarity": 0.955
+        },
+        {
+          "target": "శుభ రాత్రి, మళ్ళీ కలుద్దాం.",
+          "seconds": 1.88,
+          "ctc_frames": 93,
+          "transcript": "శుభ రాత్రిమళ్లీ కలుద్దాం",
+          "similarity": 0.955
+        },
+        {
+          "target": "మా తాతయ్య కథలు చెబుతారు.",
+          "seconds": 1.86,
+          "ctc_frames": 92,
+          "transcript": "మా తాతయ్యన కథలు చెబుతారు.",
+          "similarity": 0.952
+        },
+        {
+          "target": "ఉదయం నేను పాలు తాగుతాను.",
+          "seconds": 1.87,
+          "ctc_frames": 93,
+          "transcript": "ఉదయం నేను పాలను తాగుతాను.",
+          "similarity": 0.952
+        },
+        {
+          "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+          "seconds": 1.73,
+          "ctc_frames": 86,
+          "transcript": "మానాన్న ఇంట్లో వన్నారు.",
+          "similarity": 0.95
+        },
+        {
+          "target": "ఈ భోజనం చాలా బాగుంది.",
+          "seconds": 1.8,
+          "ctc_frames": 89,
+          "transcript": "భోజనం చాలా బాగుంది.",
+          "similarity": 0.941
+        },
+        {
+          "target": "నాకు అర్థం కాలేదు.",
+          "seconds": 1.38,
+          "ctc_frames": 68,
+          "transcript": "నాకు అర్ధం కాలేదు",
+          "similarity": 0.933
+        },
+        {
+          "target": "మీరు ఎక్కడ ఉంటారు?",
+          "seconds": 1.33,
+          "ctc_frames": 66,
+          "transcript": "మీరు ఎక్కడ వంటారు",
+          "similarity": 0.933
+        },
+        {
+          "target": "మా ఇంట్లో నలుగురు ఉన్నారు.",
+          "seconds": 1.78,
+          "ctc_frames": 88,
+          "transcript": "మా ఇంప్లో నలుగురు వన్నారు.",
+          "similarity": 0.909
+        },
+        {
+          "target": "నేను హైదరాబాద్ లో ఉంటాను.",
+          "seconds": 1.96,
+          "ctc_frames": 97,
+          "transcript": "నేను హైదరాబాద్ లో వుంటాను.",
+          "similarity": 0.909
+        },
+        {
+          "target": "మా కుటుంబం చాలా పెద్దది.",
+          "seconds": 1.77,
+          "ctc_frames": 88,
+          "transcript": "మా కుటుంబ చాలా పెద్ది.",
+          "similarity": 0.9
+        },
+        {
+          "target": "మా అమ్మ పేరు లక్ష్మి.",
+          "seconds": 1.43,
+          "ctc_frames": 71,
+          "transcript": "మా అమ్మతు పేరు లక్ష్మి.",
+          "similarity": 0.895
+        },
+        {
+          "target": "ఈ రోజు చాలా వేడిగా ఉంది.",
+          "seconds": 1.84,
+          "ctc_frames": 91,
+          "transcript": "రోజు చాలా వేడిగా వంది.",
+          "similarity": 0.895
+        },
+        {
+          "target": "ఆకులు పచ్చగా ఉన్నాయి.",
+          "seconds": 1.57,
+          "ctc_frames": 78,
+          "transcript": "వకులు పచ్చగావన్నాయి",
+          "similarity": 0.889
+        },
+        {
+          "target": "బయట వర్షం పడుతోంది.",
+          "seconds": 1.51,
+          "ctc_frames": 75,
+          "transcript": "బయటక్ వర్షం పడుతోంది",
+          "similarity": 0.889
+        },
+        {
+          "target": "ఈ రోజు వాతావరణం బాగుంది.",
+          "seconds": 1.92,
+          "ctc_frames": 95,
+          "transcript": "రోజుకు వాతావరణం బాగుంది.",
+          "similarity": 0.857
+        },
+        {
+          "target": "మళ్ళీ ఒకసారి చెప్పండి.",
+          "seconds": 1.57,
+          "ctc_frames": 78,
+          "transcript": "మళ్లిఒకసారిచప్పండి",
+          "similarity": 0.842
+        },
+        {
+          "target": "ఈ రోజు సోమవారం.",
+          "seconds": 1.27,
+          "ctc_frames": 63,
+          "transcript": "రోజు సోమవార",
+          "similarity": 0.833
+        },
+        {
+          "target": "నాకు అన్నం కావాలి.",
+          "seconds": 1.34,
+          "ctc_frames": 66,
+          "transcript": "నాకన్న కావాలి",
+          "similarity": 0.8
+        },
+        {
+          "target": "దయచేసి నీళ్ళు ఇవ్వండి.",
+          "seconds": 1.67,
+          "ctc_frames": 83,
+          "transcript": "దయ్యచేసి నీళ్లు ఇవ్వడి",
+          "similarity": 0.8
+        },
+        {
+          "target": "ఆకాశం నీలంగా ఉంది.",
+          "seconds": 1.53,
+          "ctc_frames": 76,
+          "transcript": "ఆకశ నీలంగా వంది",
+          "similarity": 0.8
+        },
+        {
+          "target": "నా వయసు పది సంవత్సరాలు.",
+          "seconds": 1.8,
+          "ctc_frames": 89,
+          "transcript": "నాకు వయసులు పదిత సంవత్సరాలు",
+          "similarity": 0.792
+        },
+        {
+          "target": "నేను తెలుగు మాట్లాడగలను.",
+          "seconds": 1.76,
+          "ctc_frames": 87,
+          "transcript": "నేనుతలుగు ట్లాను",
+          "similarity": 0.714
+        },
+        {
+          "target": "మీకు చాలా ధన్యవాదాలు.",
+          "seconds": 1.68,
+          "ctc_frames": 83,
+          "transcript": "నా చాల న్వాదాలు",
+          "similarity": 0.611
+        },
+        {
+          "target": "ఒకటి రెండు మూడు నాలుగు ఐదు.",
+          "seconds": 2.03,
+          "ctc_frames": 101,
+          "transcript": "రడు మూడు నలుదు",
+          "similarity": 0.545
+        },
+        {
+          "target": "నా తమ్ముడు బడికి వెళ్తాడు.",
+          "seconds": 1.73,
+          "ctc_frames": 86,
+          "transcript": "్ పిక వతాడు",
+          "similarity": 0.364
+        },
+        {
+          "target": "ఇప్పుడు సమయం ఎంత?",
+          "seconds": 1.37,
+          "ctc_frames": 68,
+          "transcript": "్పు సమ",
+          "similarity": 0.357
+        },
+        {
+          "target": "మీరు భోజనం చేశారా?",
+          "seconds": 1.44,
+          "ctc_frames": 71,
+          "transcript": "ు ప చారా",
+          "similarity": 0.333
+        },
+        {
+          "target": "మీకు తెలుగు వచ్చా?",
+          "seconds": 1.17,
+          "ctc_frames": 58,
+          "transcript": "మకు ్చ",
+          "similarity": 0.333
+        },
+        {
+          "target": "నా చొక్కా తెల్లగా ఉంది.",
+          "seconds": 1.61,
+          "ctc_frames": 80,
+          "transcript": "చ్కప్ ది",
+          "similarity": 0.316
+        }
+      ],
+      "selected": [
+        "నాకు ఒక అక్క ఉంది.",
+        "మా నాన్న ఇంట్లో ఉన్నారు.",
+        "మా తాతయ్య కథలు చెబుతారు.",
+        "నాకు మామిడి పండు ఇష్టం.",
+        "ఉదయం నేను పాలు తాగుతాను.",
+        "నాకు పసుపు రంగు ఇష్టం.",
+        "నేను బడికి వెళ్తున్నాను.",
+        "నేను ఇప్పుడు పని చేస్తున్నాను.",
+        "రాత్రి నేను పుస్తకం చదువుతాను.",
+        "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+        "నాకు రెండు పుస్తకాలు కావాలి.",
+        "దయచేసి నెమ్మదిగా మాట్లాడండి."
+      ],
+      "finding": "15/40 candidates scored >= 0.95; common short questions (e.g. మీకు తెలుగు వచ్చా? 0.33, మీరు భోజనం చేశారా? 0.33) fail, confirming each target must be validated."
     }
-  ],
-  "selected": [
-    "నేను తెలుగు నేర్చుకుంటున్నాను.",
-    "నాకు తెలుగు అంటే ఇష్టం."
-  ],
-  "finding": "Duration alone does not predict success: several >1 s phrases (e.g. అమ్మ ఇంట్లో ఉంది., 1.17 s) score 0.2-0.3, so every speak target must be validated."
+  ]
 }

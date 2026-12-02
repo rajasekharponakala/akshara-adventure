@@ -14,6 +14,7 @@ import io.github.rajasekharponakala.akshara.data.TeluguText
 import io.github.rajasekharponakala.akshara.ml.ModelAssets
 import io.github.rajasekharponakala.akshara.ml.TeluguAsrEngine
 import io.github.rajasekharponakala.akshara.ml.TeluguTtsEngine
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 enum class Screen { HOME, LESSON, COMPLETE }
 
@@ -39,21 +41,70 @@ data class LessonUiState(
     val selectedOption: String? = null,
     val transcript: String? = null,
     val feedback: Feedback? = null,
+    /** Wrong answers on the current item. */
+    val attempts: Int = 0,
     val isPlaying: Boolean = false,
     val isRecording: Boolean = false,
+    val recordingSeconds: Int = 0,
     val isProcessing: Boolean = false,
     val earnedXp: Int = 0,
+    /** Items answered correctly without any wrong attempt in this session. */
+    val firstTryCorrect: Int = 0,
     val totalXp: Int = 0,
     val streak: Int = 0,
     val completedLessons: Set<String> = emptySet(),
     val lessons: List<Lesson> = emptyList(),
     val error: String? = null
-)
+) {
+    val currentItem: LessonItem? get() = lesson?.items?.getOrNull(itemIndex)
+    val isPractice: Boolean get() = lesson?.id == PRACTICE_ID
+    val allLessonsCompleted: Boolean
+        get() = lessons.isNotEmpty() && lessons.all { it.id in completedLessons }
+    val canPractice: Boolean get() = completedLessons.any { id -> lessons.any { it.id == id } }
+
+    /** The lesson the home screen's main button continues with. */
+    val nextLesson: Lesson?
+        get() = lessons.firstOrNull { it.id !in completedLessons }
+}
+
+const val PRACTICE_ID = "practice"
+const val PRACTICE_SIZE = 8
+const val MAX_RECORDING_SECONDS = 12
 
 /** A lesson is unlocked once every lesson before it has been completed. */
 fun isLessonUnlocked(lessons: List<Lesson>, completed: Set<String>, lessonId: String): Boolean {
     val index = lessons.indexOfFirst { it.id == lessonId }
     return index >= 0 && lessons.take(index).all { it.id in completed }
+}
+
+/**
+ * A practice set: a shuffled mix of listen and speak items drawn from completed lessons,
+ * with the listen options reshuffled so answers can't be memorized by position.
+ */
+fun buildPracticeSet(
+    lessons: List<Lesson>,
+    completed: Set<String>,
+    size: Int = PRACTICE_SIZE,
+    random: Random = Random.Default
+): Lesson? {
+    val pool = lessons.filter { it.id in completed }.flatMap { it.items }
+    if (pool.isEmpty()) return null
+    val listen = pool.filter { it.type == ItemType.LISTEN }.shuffled(random)
+    val speak = pool.filter { it.type == ItemType.SPEAK }.shuffled(random)
+    // Alternate types so a set is never all-listening or all-speaking when both exist.
+    val mixed = buildList {
+        val longest = maxOf(listen.size, speak.size)
+        for (index in 0 until longest) {
+            listen.getOrNull(index)?.let(::add)
+            speak.getOrNull(index)?.let(::add)
+        }
+    }.take(size)
+    return Lesson(
+        id = PRACTICE_ID,
+        title = "అభ్యాసం",
+        subtitle = "Practice",
+        items = mixed.map { it.copy(options = it.options.shuffled(random)) }
+    )
 }
 
 class LessonViewModel(application: Application) : AndroidViewModel(application) {
@@ -73,7 +124,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
     private val _state = MutableStateFlow(
         LessonUiState(
             totalXp = progress.xp,
-            streak = progress.streak,
+            streak = progress.currentStreak,
             completedLessons = progress.completedLessons
         )
     )
@@ -132,6 +183,18 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
             ?.let { id -> lessons.first { it.id == id } }
             ?: lessons.firstOrNull { it.id !in completed }
             ?: lessons.first()
+        // Shuffle answer options each run so the answer position can't be memorized.
+        begin(lesson.copy(items = lesson.items.map { it.copy(options = it.options.shuffled()) }))
+    }
+
+    /** Starts a mixed review of items from completed lessons. */
+    fun startPractice() {
+        if (!_state.value.modelsReady) return
+        val practice = buildPracticeSet(lessons, progress.completedLessons) ?: return
+        begin(practice)
+    }
+
+    private fun begin(lesson: Lesson) {
         cancelAudio()
         awardedItems.clear()
         _state.update {
@@ -141,22 +204,17 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
                 modelsReady = true,
                 lesson = lesson,
                 totalXp = progress.xp,
-                streak = progress.streak,
-                completedLessons = completed,
+                streak = progress.currentStreak,
+                completedLessons = progress.completedLessons,
                 lessons = lessons
             )
         }
     }
 
-    private fun currentItem(): LessonItem? {
-        val currentState = _state.value
-        return currentState.lesson?.items?.getOrNull(currentState.itemIndex)
-    }
-
     fun playCurrent() {
         val currentState = _state.value
         if (currentState.isPlaying || currentState.isRecording || currentState.isProcessing) return
-        val item = currentItem() ?: return
+        val item = currentState.currentItem ?: return
         val engine = tts ?: return
         _state.update { it.copy(isPlaying = true, error = null) }
         playJob = viewModelScope.launch {
@@ -168,11 +226,11 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
                     player.playBlocking(result.pcm)
                 }
                 _state.update { it.copy(isPlaying = false) }
-            } catch (error: kotlinx.coroutines.CancellationException) {
+            } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(isPlaying = false, error = error.message ?: "Speech playback failed")
+                    it.copy(isPlaying = false, error = "ఆడియో ప్లే కాలేదు. మళ్లీ ప్రయత్నించండి.")
                 }
             }
         }
@@ -187,7 +245,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
 
     fun startRecording() {
         val currentState = _state.value
-        val item = currentItem() ?: return
+        val item = currentState.currentItem ?: return
         if (item.type != ItemType.SPEAK) return
         if (currentState.isRecording || currentState.isProcessing || recordingStarting) return
         // Never record the app's own TTS output.
@@ -196,13 +254,18 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) { recorder.start(maxSeconds = MAX_RECORDING_SECONDS) }
-                _state.update { it.copy(isRecording = true, transcript = null, feedback = null, error = null) }
+                _state.update {
+                    it.copy(isRecording = true, recordingSeconds = 0, transcript = null, feedback = null, error = null)
+                }
                 recordingTimeout = viewModelScope.launch {
-                    delay(MAX_RECORDING_SECONDS * 1_000L)
+                    repeat(MAX_RECORDING_SECONDS) {
+                        delay(1_000L)
+                        _state.update { it.copy(recordingSeconds = it.recordingSeconds + 1) }
+                    }
                     stopRecording()
                 }
             } catch (error: Exception) {
-                _state.update { it.copy(error = error.message ?: "Microphone failed") }
+                _state.update { it.copy(error = "మైక్ ప్రారంభం కాలేదు. ఇంకో యాప్ మైక్ వాడుతోందేమో చూడండి.") }
             } finally {
                 recordingStarting = false
             }
@@ -211,7 +274,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
 
     fun stopRecording() {
         if (!_state.value.isRecording) return
-        val item = currentItem() ?: return
+        val item = _state.value.currentItem ?: return
         recordingTimeout?.cancel()
         _state.update { it.copy(isRecording = false, isProcessing = true) }
         viewModelScope.launch {
@@ -231,7 +294,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
                 evaluateSpeaking(item, transcript)
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(isProcessing = false, error = error.message ?: "Transcription failed")
+                    it.copy(isProcessing = false, error = "మీ మాటను గుర్తించలేకపోయాం. మళ్లీ ప్రయత్నించండి.")
                 }
             }
         }
@@ -240,52 +303,59 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
     private fun evaluateSpeaking(item: LessonItem, transcript: String) {
         val currentState = _state.value
         // The learner may have left or advanced while transcription was running.
-        if (currentItem()?.id != item.id) return
+        if (currentState.currentItem?.id != item.id) return
         val correct = TeluguText.isCloseMatch(transcript, item.target)
-        val message = if (correct) {
-            "బాగుంది! మీరు సరిగ్గా చెప్పారు."
-        } else {
-            "కొంచెం భిన్నంగా వినిపించింది. మళ్లీ ప్రయత్నించండి."
+        val message = when {
+            correct -> "బాగుంది! మీరు సరిగ్గా చెప్పారు."
+            transcript.isBlank() -> "ఏమీ వినిపించలేదు. ఫోన్ దగ్గరగా పట్టుకుని గట్టిగా చెప్పండి."
+            else -> "కొంచెం భిన్నంగా వినిపించింది. మళ్లీ విని ప్రయత్నించండి."
         }
-        val newXp = if (correct && item.id !in awardedItems) {
-            awardedItems.add(item.id)
-            progress.addXp(20)
-            currentState.earnedXp + 20
-        } else {
-            currentState.earnedXp
-        }
-        _state.update {
-            it.copy(
-                transcript = transcript,
-                feedback = Feedback(correct, message),
-                isProcessing = false,
-                earnedXp = newXp,
-                totalXp = progress.xp
-            )
-        }
+        award(item, correct, xp = 20, transcript = transcript, message = message)
     }
 
     fun chooseOption(option: String) {
         val currentState = _state.value
         if (currentState.feedback?.correct == true) return
-        val item = currentItem() ?: return
+        val item = currentState.currentItem ?: return
         if (item.type != ItemType.LISTEN) return
         val correct = option == item.target
-        val newXp = if (correct && item.id !in awardedItems) {
+        val message = when {
+            correct -> "సరైన సమాధానం! \"${item.target}\" = ${item.meaning}"
+            // After repeated misses, reveal the answer instead of leaving the learner stuck.
+            currentState.attempts + 1 >= REVEAL_AFTER_ATTEMPTS ->
+                "సరైన సమాధానం: \"${item.target}\" (${item.meaning})"
+            else -> "సరైన సమాధానం కాదు. మళ్లీ వినండి."
+        }
+        award(item, correct, xp = 10, selected = option, message = message)
+    }
+
+    private fun award(
+        item: LessonItem,
+        correct: Boolean,
+        xp: Int,
+        message: String,
+        transcript: String? = null,
+        selected: String? = null
+    ) {
+        val currentState = _state.value
+        val firstAward = correct && item.id !in awardedItems
+        if (firstAward) {
             awardedItems.add(item.id)
-            progress.addXp(10)
-            currentState.earnedXp + 10
-        } else {
-            currentState.earnedXp
+            progress.addXp(xp)
         }
         _state.update {
             it.copy(
-                selectedOption = option,
-                feedback = Feedback(
-                    correct,
-                    if (correct) "సరైన సమాధానం! బాగుంది." else "సరైన సమాధానం కాదు. మళ్లీ వినండి."
-                ),
-                earnedXp = newXp,
+                selectedOption = selected ?: it.selectedOption,
+                transcript = transcript ?: it.transcript,
+                feedback = Feedback(correct, message),
+                isProcessing = false,
+                attempts = if (correct) it.attempts else it.attempts + 1,
+                earnedXp = if (firstAward) it.earnedXp + xp else it.earnedXp,
+                firstTryCorrect = if (firstAward && currentState.attempts == 0) {
+                    it.firstTryCorrect + 1
+                } else {
+                    it.firstTryCorrect
+                },
                 totalXp = progress.xp
             )
         }
@@ -309,17 +379,18 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
                     selectedOption = null,
                     transcript = null,
                     feedback = null,
+                    attempts = 0,
                     error = null
                 )
             }
             return
         }
-        progress.completeLesson(lesson.id)
+        if (currentState.isPractice) progress.recordActivity() else progress.completeLesson(lesson.id)
         _state.update {
             it.copy(
                 screen = Screen.COMPLETE,
                 totalXp = progress.xp,
-                streak = progress.streak,
+                streak = progress.currentStreak,
                 completedLessons = progress.completedLessons,
                 selectedOption = null,
                 transcript = null,
@@ -332,6 +403,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         stopPlayback()
         recordingTimeout?.cancel()
         recorder.cancel()
+        _state.update { it.copy(isRecording = false) }
     }
 
     fun goHome() {
@@ -342,7 +414,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
                 preparing = false,
                 modelsReady = it.modelsReady,
                 totalXp = progress.xp,
-                streak = progress.streak,
+                streak = progress.currentStreak,
                 completedLessons = progress.completedLessons,
                 lessons = it.lessons
             )
@@ -360,8 +432,8 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private companion object {
-        const val MAX_RECORDING_SECONDS = 12
         /** 0.3 s at 16 kHz: anything shorter cannot contain a phrase. */
         const val MIN_RECORDING_SAMPLES = 4_800
+        const val REVEAL_AFTER_ATTEMPTS = 2
     }
 }

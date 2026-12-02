@@ -3,6 +3,8 @@ package io.github.rajasekharponakala.akshara
 import io.github.rajasekharponakala.akshara.data.Lesson
 import io.github.rajasekharponakala.akshara.data.LessonItem
 import io.github.rajasekharponakala.akshara.data.ItemType
+import io.github.rajasekharponakala.akshara.ui.PRACTICE_ID
+import io.github.rajasekharponakala.akshara.ui.buildPracticeSet
 import io.github.rajasekharponakala.akshara.ui.isLessonUnlocked
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -10,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.random.Random
 
 class CurriculumTest {
 
@@ -27,7 +30,20 @@ class CurriculumTest {
         "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
         "నేను మీకు సహాయం చేస్తాను.",
         "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
-        "నాకు తెలుగు అంటే ఇష్టం."
+        "నాకు తెలుగు అంటే ఇష్టం.",
+        // Practice sets added later; see evidence/phrase_validation.json.
+        "నాకు ఒక అక్క ఉంది.",
+        "మా నాన్న ఇంట్లో ఉన్నారు.",
+        "మా తాతయ్య కథలు చెబుతారు.",
+        "నాకు మామిడి పండు ఇష్టం.",
+        "ఉదయం నేను పాలు తాగుతాను.",
+        "నాకు పసుపు రంగు ఇష్టం.",
+        "నేను బడికి వెళ్తున్నాను.",
+        "నేను ఇప్పుడు పని చేస్తున్నాను.",
+        "రాత్రి నేను పుస్తకం చదువుతాను.",
+        "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+        "నాకు రెండు పుస్తకాలు కావాలి.",
+        "దయచేసి నెమ్మదిగా మాట్లాడండి."
     )
 
     private val curriculum: JSONObject by lazy {
@@ -96,5 +112,37 @@ class CurriculumTest {
         assertTrue(isLessonUnlocked(lessons, setOf("a"), "b"))
         assertFalse(isLessonUnlocked(lessons, setOf("a"), "c"))
         assertFalse(isLessonUnlocked(lessons, setOf("a", "b"), "missing"))
+    }
+
+    @Test
+    fun everyLessonHasBothExerciseTypes() {
+        val lessons = curriculum.getJSONArray("lessons")
+        assertTrue(lessons.length() >= 6)
+        for (index in 0 until lessons.length()) {
+            val items = lessons.getJSONObject(index).getJSONArray("items")
+            val types = (0 until items.length()).map { items.getJSONObject(it).getString("type") }.toSet()
+            assertEquals(setOf("listen", "speak"), types)
+        }
+    }
+
+    @Test
+    fun practiceSetDrawsOnlyFromCompletedLessonsAndMixesTypes() {
+        fun item(id: String, type: ItemType) =
+            LessonItem(id, type, "అ", "", if (type == ItemType.LISTEN) listOf("అ", "ఆ", "ఇ") else emptyList())
+        val lessons = listOf(
+            Lesson("a", "a", "", (1..4).flatMap { listOf(item("a-l$it", ItemType.LISTEN), item("a-s$it", ItemType.SPEAK)) }),
+            Lesson("b", "b", "", listOf(item("b-l1", ItemType.LISTEN), item("b-s1", ItemType.SPEAK)))
+        )
+        assertEquals(null, buildPracticeSet(lessons, emptySet()))
+
+        val practice = buildPracticeSet(lessons, setOf("a"), size = 6, random = Random(7))!!
+        assertEquals(PRACTICE_ID, practice.id)
+        assertEquals(6, practice.items.size)
+        assertTrue(practice.items.all { it.id.startsWith("a-") })
+        assertEquals(practice.items.size, practice.items.map { it.id }.toSet().size)
+        assertEquals(3, practice.items.count { it.type == ItemType.SPEAK })
+        practice.items.filter { it.type == ItemType.LISTEN }.forEach {
+            assertEquals(setOf("అ", "ఆ", "ఇ"), it.options.toSet())
+        }
     }
 }

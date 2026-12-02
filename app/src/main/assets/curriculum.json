@@ -97,6 +97,202 @@
           "options": []
         }
       ]
+    },
+    {
+      "id": "family-1",
+      "title": "కుటుంబం",
+      "subtitle": "Family",
+      "items": [
+        {
+          "id": "f1-listen-1",
+          "type": "listen",
+          "target": "అక్క",
+          "meaning": "Elder sister",
+          "options": ["నాన్న", "అక్క", "తాత"]
+        },
+        {
+          "id": "f1-speak-1",
+          "type": "speak",
+          "target": "నాకు ఒక అక్క ఉంది.",
+          "meaning": "I have an elder sister.",
+          "options": []
+        },
+        {
+          "id": "f1-listen-2",
+          "type": "listen",
+          "target": "నాన్న",
+          "meaning": "Father",
+          "options": ["అక్క", "తాత", "నాన్న"]
+        },
+        {
+          "id": "f1-speak-2",
+          "type": "speak",
+          "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+          "meaning": "My father is at home.",
+          "options": []
+        },
+        {
+          "id": "f1-listen-3",
+          "type": "listen",
+          "target": "తాత",
+          "meaning": "Grandfather",
+          "options": ["అక్క", "తాత", "నాన్న"]
+        },
+        {
+          "id": "f1-speak-3",
+          "type": "speak",
+          "target": "మా తాతయ్య కథలు చెబుతారు.",
+          "meaning": "My grandfather tells stories.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "food-colours-1",
+      "title": "ఇష్టాలు",
+      "subtitle": "Food & colours",
+      "items": [
+        {
+          "id": "fc1-listen-1",
+          "type": "listen",
+          "target": "పండు",
+          "meaning": "Fruit",
+          "options": ["పాలు", "పండు", "పసుపు"]
+        },
+        {
+          "id": "fc1-speak-1",
+          "type": "speak",
+          "target": "నాకు మామిడి పండు ఇష్టం.",
+          "meaning": "I like mango fruit.",
+          "options": []
+        },
+        {
+          "id": "fc1-listen-2",
+          "type": "listen",
+          "target": "పాలు",
+          "meaning": "Milk",
+          "options": ["పండు", "పసుపు", "పాలు"]
+        },
+        {
+          "id": "fc1-speak-2",
+          "type": "speak",
+          "target": "ఉదయం నేను పాలు తాగుతాను.",
+          "meaning": "I drink milk in the morning.",
+          "options": []
+        },
+        {
+          "id": "fc1-listen-3",
+          "type": "listen",
+          "target": "పసుపు",
+          "meaning": "Yellow / turmeric",
+          "options": ["పండు", "పసుపు", "పాలు"]
+        },
+        {
+          "id": "fc1-speak-3",
+          "type": "speak",
+          "target": "నాకు పసుపు రంగు ఇష్టం.",
+          "meaning": "I like the colour yellow.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "daily-1",
+      "title": "దినచర్య",
+      "subtitle": "Daily routine",
+      "items": [
+        {
+          "id": "d1-listen-1",
+          "type": "listen",
+          "target": "బడి",
+          "meaning": "School",
+          "options": ["పని", "బడి", "రాత్రి"]
+        },
+        {
+          "id": "d1-speak-1",
+          "type": "speak",
+          "target": "నేను బడికి వెళ్తున్నాను.",
+          "meaning": "I am going to school.",
+          "options": []
+        },
+        {
+          "id": "d1-listen-2",
+          "type": "listen",
+          "target": "పని",
+          "meaning": "Work",
+          "options": ["బడి", "రాత్రి", "పని"]
+        },
+        {
+          "id": "d1-speak-2",
+          "type": "speak",
+          "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+          "meaning": "I am working now.",
+          "options": []
+        },
+        {
+          "id": "d1-listen-3",
+          "type": "listen",
+          "target": "రాత్రి",
+          "meaning": "Night",
+          "options": ["బడి", "రాత్రి", "పని"]
+        },
+        {
+          "id": "d1-speak-3",
+          "type": "speak",
+          "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+          "meaning": "I read a book at night.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "talk-1",
+      "title": "మాట్లాడుకుందాం",
+      "subtitle": "Everyday conversation",
+      "items": [
+        {
+          "id": "t1-listen-1",
+          "type": "listen",
+          "target": "పువ్వు",
+          "meaning": "Flower",
+          "options": ["పుస్తకం", "పువ్వు", "ఎరుపు"]
+        },
+        {
+          "id": "t1-speak-1",
+          "type": "speak",
+          "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+          "meaning": "This flower is red.",
+          "options": []
+        },
+        {
+          "id": "t1-listen-2",
+          "type": "listen",
+          "target": "పుస్తకం",
+          "meaning": "Book",
+          "options": ["పువ్వు", "ఎరుపు", "పుస్తకం"]
+        },
+        {
+          "id": "t1-speak-2",
+          "type": "speak",
+          "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+          "meaning": "I need two books.",
+          "options": []
+        },
+        {
+          "id": "t1-listen-3",
+          "type": "listen",
+          "target": "ఎరుపు",
+          "meaning": "Red",
+          "options": ["పువ్వు", "ఎరుపు", "పుస్తకం"]
+        },
+        {
+          "id": "t1-speak-3",
+          "type": "speak",
+          "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+          "meaning": "Please speak slowly.",
+          "options": []
+        }
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "problem_identified": false,
   "speak_loop_ok": true,
-  "speak_items_matched": "6/6",
+  "speak_items_matched": "18/18",
   "problem": "Gonthuka ASR cannot produce a transcript matching the short, isolated-word audio produced by Vachik Spanda TTS for the curriculum's six `speak` items: 0/6 match (4 empty transcripts, 2 single-character noise fragments), while a ~1 s punctuated phrase from the same TTS pipeline decodes correctly.",
   "root_cause": "Wav2vec2 CTC downsampling yields only 4-14 frames for 0.1-0.29 s clips; argmax decoding is dominated by the blank token. ~1 s / ~50 frames is needed for character posteriors. A trailing punctuation mark adds pause frames that push the utterance over the usable length.",
   "speak_items": [
@@ -92,6 +92,186 @@
         "recognized": true,
         "exact_match": true,
         "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "నాకు ఒక అక్క ఉంది.",
+      "tts_audio_seconds": 1.36,
+      "tts_frames": 136,
+      "asr": {
+        "audio_seconds": 1.36,
+        "ctc_frames": 67,
+        "argmax_nonblank_frames": 17,
+        "transcript": "నాకు ఒక అక్క ఉంది",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+      "tts_audio_seconds": 1.73,
+      "tts_frames": 173,
+      "asr": {
+        "audio_seconds": 1.73,
+        "ctc_frames": 86,
+        "argmax_nonblank_frames": 24,
+        "transcript": "మానాన్న ఇంట్లో వన్నారు.",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.95,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "మా తాతయ్య కథలు చెబుతారు.",
+      "tts_audio_seconds": 1.86,
+      "tts_frames": 186,
+      "asr": {
+        "audio_seconds": 1.86,
+        "ctc_frames": 92,
+        "argmax_nonblank_frames": 26,
+        "transcript": "మా తాతయ్యన కథలు చెబుతారు.",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.952,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "నాకు మామిడి పండు ఇష్టం.",
+      "tts_audio_seconds": 1.76,
+      "tts_frames": 176,
+      "asr": {
+        "audio_seconds": 1.76,
+        "ctc_frames": 87,
+        "argmax_nonblank_frames": 23,
+        "transcript": "నాకుమామిడి పండు ఇష్టం",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "ఉదయం నేను పాలు తాగుతాను.",
+      "tts_audio_seconds": 1.87,
+      "tts_frames": 187,
+      "asr": {
+        "audio_seconds": 1.87,
+        "ctc_frames": 93,
+        "argmax_nonblank_frames": 25,
+        "transcript": "ఉదయం నేను పాలను తాగుతాను.",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.952,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "నాకు పసుపు రంగు ఇష్టం.",
+      "tts_audio_seconds": 1.72,
+      "tts_frames": 172,
+      "asr": {
+        "audio_seconds": 1.72,
+        "ctc_frames": 85,
+        "argmax_nonblank_frames": 24,
+        "transcript": "నాకు పసుపు రంగు ఇష్టం",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "నేను బడికి వెళ్తున్నాను.",
+      "tts_audio_seconds": 1.57,
+      "tts_frames": 157,
+      "asr": {
+        "audio_seconds": 1.57,
+        "ctc_frames": 78,
+        "argmax_nonblank_frames": 24,
+        "transcript": "నేను బడికి వెళ్తున్నాను.",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+      "tts_audio_seconds": 2.04,
+      "tts_frames": 204,
+      "asr": {
+        "audio_seconds": 2.04,
+        "ctc_frames": 101,
+        "argmax_nonblank_frames": 31,
+        "transcript": "నేను ఇప్పుడుపని్ చేస్తున్నాను.",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.963,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+      "tts_audio_seconds": 2.33,
+      "tts_frames": 233,
+      "asr": {
+        "audio_seconds": 2.33,
+        "ctc_frames": 116,
+        "argmax_nonblank_frames": 30,
+        "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+      "tts_audio_seconds": 1.98,
+      "tts_frames": 198,
+      "asr": {
+        "audio_seconds": 1.98,
+        "ctc_frames": 98,
+        "argmax_nonblank_frames": 27,
+        "transcript": "పువ్వు ఎరుపు రంగులో ఉంది.",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.955,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+      "tts_audio_seconds": 2.1,
+      "tts_frames": 210,
+      "asr": {
+        "audio_seconds": 2.1,
+        "ctc_frames": 104,
+        "argmax_nonblank_frames": 30,
+        "transcript": "నాకు రెండు పుస్తకాలు కావాలి.",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+      "tts_audio_seconds": 2.1,
+      "tts_frames": 210,
+      "asr": {
+        "audio_seconds": 2.1,
+        "ctc_frames": 104,
+        "argmax_nonblank_frames": 31,
+        "transcript": "తయ చేసి నెమ్మదిగా మాట్లాడండి.",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.96,
         "matches_target": true
       }
     }

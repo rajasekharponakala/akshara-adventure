@@ -24,6 +24,14 @@ class ProgressStore(context: Context) {
     }
 
     fun completeLesson(lessonId: String) {
+        recordActivity()
+        prefs.edit()
+            .putStringSet("completed_lessons", completedLessons + lessonId)
+            .apply()
+    }
+
+    /** Counts today towards the streak (lessons and practice sets both count). */
+    fun recordActivity() {
         val today = LocalDate.now()
         val last = prefs.getString("last_completion", null)?.let(LocalDate::parse)
         streak = when {
@@ -33,7 +41,13 @@ class ProgressStore(context: Context) {
         }
         prefs.edit()
             .putString("last_completion", today.toString())
-            .putStringSet("completed_lessons", completedLessons + lessonId)
             .apply()
     }
+
+    /** The streak shown on launch: it is broken if the last activity was before yesterday. */
+    val currentStreak: Int
+        get() {
+            val last = prefs.getString("last_completion", null)?.let(LocalDate::parse) ?: return 0
+            return if (last >= LocalDate.now().minusDays(1)) streak else 0
+        }
 }
