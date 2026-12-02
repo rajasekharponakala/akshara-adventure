@@ -228,3 +228,5 @@ Remaining work is a product fix, not problem identification: change `curriculum.
 | Preparing screen claimed it was setting up "online" models and needed internet once | Text now says offline / no internet needed |
 | `scripts/diagnose_speech_loop.py` exited 1 when the problem was *absent*, so it couldn't verify a fix | Adds `speak_loop_ok`; exits non-zero only when a speak item fails |
 | `.kotlin/errors/*.log` daemon log committed | Removed and ignored |
+| Two speak targets were borderline on re-verification (మీ పేరు ఏమిటి? 0.818, దయచేసి మీ పేరు చెప్పండి. exactly 0.800 on x86-64) | Replaced with నేను తెలుగు నేర్చుకుంటున్నాను. and నాకు తెలుగు అంటే ఇష్టం. (both 1.00) after testing 14 candidates (`evidence/phrase_validation.json`) |
+| `diagnose_speech_loop.py` required an exact transcript match, stricter than the app's ≥ 0.80 close match | Script now mirrors `TeluguText.similarity` / `isCloseMatch` and records `similarity` + `exact_match` per item |

@@ -15,16 +15,19 @@ class CurriculumTest {
 
     /**
      * Speaking targets verified end-to-end (Spanda TTS -> Gonthuka ASR -> isCloseMatch),
-     * see evidence/controlled_experiment.json. Isolated words (0.1-0.29 s audio, 4-14 CTC
-     * frames) never decode, so every ASR-graded target must come from this validated set.
+     * each scoring >= 0.95 so there is margin for real voices. See
+     * evidence/controlled_experiment.json and evidence/phrase_validation.json.
+     * Isolated words (0.1-0.29 s audio, 4-14 CTC frames) never decode, and length alone
+     * is not enough (some 1+ s phrases score < 0.3), so every ASR-graded target must come
+     * from this validated set.
      */
     private val validatedSpeakTargets = setOf(
         "నా పేరు రాజా.",
-        "మీ పేరు ఏమిటి?",
+        "నేను తెలుగు నేర్చుకుంటున్నాను.",
         "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
         "నేను మీకు సహాయం చేస్తాను.",
         "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
-        "దయచేసి మీ పేరు చెప్పండి."
+        "నాకు తెలుగు అంటే ఇష్టం."
     )
 
     private val curriculum: JSONObject by lazy {

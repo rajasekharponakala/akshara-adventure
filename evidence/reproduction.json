@@ -21,32 +21,32 @@
       }
     },
     {
-      "target": "మీ పేరు ఏమిటి?",
-      "tts_audio_seconds": 1.08,
-      "tts_frames": 108,
+      "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+      "tts_audio_seconds": 2.01,
+      "tts_frames": 201,
       "asr": {
-        "audio_seconds": 1.08,
-        "ctc_frames": 53,
-        "argmax_nonblank_frames": 12,
-        "transcript": "పేరు ఏమిటి",
+        "audio_seconds": 2.01,
+        "ctc_frames": 100,
+        "argmax_nonblank_frames": 31,
+        "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
         "recognized": true,
-        "exact_match": false,
-        "similarity": 0.818,
+        "exact_match": true,
+        "similarity": 1.0,
         "matches_target": true
       }
     },
     {
-      "target": "దయచేసి మీ పేరు చెప్పండి.",
-      "tts_audio_seconds": 1.83,
-      "tts_frames": 183,
+      "target": "నాకు తెలుగు అంటే ఇష్టం.",
+      "tts_audio_seconds": 1.68,
+      "tts_frames": 168,
       "asr": {
-        "audio_seconds": 1.83,
-        "ctc_frames": 91,
-        "argmax_nonblank_frames": 19,
-        "transcript": "ప చేసి మపేరుచప్పండి",
+        "audio_seconds": 1.68,
+        "ctc_frames": 83,
+        "argmax_nonblank_frames": 23,
+        "transcript": "నాకు తెలుగు అంటే ఇష్టం.",
         "recognized": true,
-        "exact_match": false,
-        "similarity": 0.8,
+        "exact_match": true,
+        "similarity": 1.0,
         "matches_target": true
       }
     },

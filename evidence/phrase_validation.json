@@ -1,0 +1,110 @@
+{
+  "purpose": "Replace the two borderline speak targets (మీ పేరు ఏమిటి? 0.818, దయచేసి మీ పేరు చెప్పండి. 0.800 on x86-64) with phrases that clear the 0.80 close-match threshold by a wide margin.",
+  "pipeline": "scripts/diagnose_speech_loop.py: Kotlin-equivalent Spanda TTS -> INT8 (arm64-quantized) Gonthuka ASR run on x86-64 -> app-equivalent TeluguText.similarity",
+  "host": "x86_64; INT8 kernels differ slightly from ARM64, where the replaced phrases scored 0.909/0.90",
+  "candidates": [
+    {
+      "target": "నా పేరు సీత.",
+      "seconds": 1.06,
+      "ctc_frames": 52,
+      "transcript": "నా పేరు సీత",
+      "similarity": 1.0
+    },
+    {
+      "target": "మీరు ఎలా ఉన్నారు?",
+      "seconds": 1.21,
+      "ctc_frames": 60,
+      "transcript": "మీరు ఎలావన్నారు.",
+      "similarity": 0.929
+    },
+    {
+      "target": "నేను బాగున్నాను.",
+      "seconds": 1.16,
+      "ctc_frames": 57,
+      "transcript": "నేనుబాగున్నాు",
+      "similarity": 0.929
+    },
+    {
+      "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+      "seconds": 2.01,
+      "ctc_frames": 100,
+      "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+      "similarity": 1.0
+    },
+    {
+      "target": "అమ్మ ఇంట్లో ఉంది.",
+      "seconds": 1.17,
+      "ctc_frames": 58,
+      "transcript": "్మ క కద",
+      "similarity": 0.214
+    },
+    {
+      "target": "మనం ఆట ఆడుదాం.",
+      "seconds": 1.31,
+      "ctc_frames": 65,
+      "transcript": "మనపట డుదా",
+      "similarity": 0.636
+    },
+    {
+      "target": "ఇది మా ఇల్లు.",
+      "seconds": 0.81,
+      "ctc_frames": 40,
+      "transcript": "పల్",
+      "similarity": 0.2
+    },
+    {
+      "target": "మా ఇల్లు చాలా పెద్దది.",
+      "seconds": 1.47,
+      "ctc_frames": 73,
+      "transcript": "్ చల ప్",
+      "similarity": 0.278
+    },
+    {
+      "target": "నాకు తెలుగు అంటే ఇష్టం.",
+      "seconds": 1.68,
+      "ctc_frames": 83,
+      "transcript": "నాకు తెలుగు అంటే ఇష్టం.",
+      "similarity": 1.0
+    },
+    {
+      "target": "రేపు మళ్ళీ కలుద్దాం.",
+      "seconds": 1.42,
+      "ctc_frames": 70,
+      "transcript": "ర మళ్లి కలుద్దా",
+      "similarity": 0.647
+    },
+    {
+      "target": "దయచేసి కాసేపు వేచి ఉండండి.",
+      "seconds": 2.17,
+      "ctc_frames": 108,
+      "transcript": "తయ చి కాసేపు వే్చిు ఉండండి.",
+      "similarity": 0.773
+    },
+    {
+      "target": "మీ ఫిర్యాదు నమోదు అయింది.",
+      "seconds": 1.74,
+      "ctc_frames": 86,
+      "transcript": "మ పిరయాదు నమోదు అింది.",
+      "similarity": 0.81
+    },
+    {
+      "target": "మీది ఏ ఊరు?",
+      "seconds": 0.87,
+      "ctc_frames": 43,
+      "transcript": "ప ప",
+      "similarity": 0.0
+    },
+    {
+      "target": "మీ పేరు ఏమిటి అండి?",
+      "seconds": 1.39,
+      "ctc_frames": 69,
+      "transcript": "పరు మిటి ి",
+      "similarity": 0.533
+    }
+  ],
+  "selected": [
+    "నేను తెలుగు నేర్చుకుంటున్నాను.",
+    "నాకు తెలుగు అంటే ఇష్టం."
+  ],
+  "finding": "Duration alone does not predict success: several >1 s phrases (e.g. అమ్మ ఇంట్లో ఉంది., 1.17 s) score 0.2-0.3, so every speak target must be validated."
+}

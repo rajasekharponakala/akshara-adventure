@@ -27,10 +27,10 @@
           "options": ["ఇల్లు", "ఆట", "అమ్మ"]
         },
         {
-          "id": "v1-speak-your-name",
+          "id": "v1-speak-learning-telugu",
           "type": "speak",
-          "target": "మీ పేరు ఏమిటి?",
-          "meaning": "What is your name?",
+          "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+          "meaning": "I am learning Telugu.",
           "options": []
         },
         {
@@ -41,10 +41,10 @@
           "options": ["అమ్మ", "ఇల్లు", "ఆట"]
         },
         {
-          "id": "v1-speak-tell-name",
+          "id": "v1-speak-like-telugu",
           "type": "speak",
-          "target": "దయచేసి మీ పేరు చెప్పండి.",
-          "meaning": "Please tell me your name.",
+          "target": "నాకు తెలుగు అంటే ఇష్టం.",
+          "meaning": "I like Telugu.",
           "options": []
         }
       ]
