@@ -18,3 +18,7 @@ toolchains/
 # Kotlin compiler daemon state
 .kotlin/
 __pycache__/
+
+# Roborazzi verify output (diffs), never reference images
+app/src/test/screenshots/*_actual.png
+app/src/test/screenshots/*_compare.png

@@ -32,6 +32,10 @@ bash scripts/prepare_models.sh
 
 GitHub Actions runs the same steps on every push and uploads `app-debug.apk` as an artifact.
 
+## Sound effects
+
+Four short UI sounds in `app/src/main/res/raw/` (76 KB total), generated procedurally by `scripts/generate_sounds.py` (original, deterministic, no third-party audio): a soft tap for navigation buttons, a rising chime for a correct answer, a gentle falling tone for a wrong one, and a fanfare when a lesson or practice set is finished. They play through `SoundPool` on media volume, kept quieter than the Telugu voice, and can be switched off with the speaker icon on the home screen (remembered). The microphone button is deliberately silent so no effect ends up in the recording sent to the ASR model.
+
 ## Audio quality check
 
 ```bash

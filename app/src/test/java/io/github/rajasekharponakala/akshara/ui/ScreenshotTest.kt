@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +14,8 @@ import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.rajasekharponakala.akshara.audio.Sfx
+import io.github.rajasekharponakala.akshara.audio.SoundPlayer
 import io.github.rajasekharponakala.akshara.data.ItemType
 import io.github.rajasekharponakala.akshara.data.Lesson
 import io.github.rajasekharponakala.akshara.data.LessonItem
@@ -264,5 +267,42 @@ class ScreenshotTest {
             buttonText = "మళ్లీ ప్రయత్నించండి",
             onButton = {}
         )
+    }
+
+    @Test
+    fun home_soundOff() = snap("19_home_sound_off") {
+        HomeScreen(base(setOf("vowels-1")), onStart = {}, onPractice = {}, soundOn = false)
+    }
+
+    @Test
+    fun navigationButtonsPlayTap() {
+        val played = mutableListOf<Sfx>()
+        var toggled = false
+        compose.setContent {
+            AksharaTheme {
+                CompositionLocalProvider(LocalSoundPlayer provides SoundPlayer { played += it }) {
+                    HomeScreen(base(), onStart = {}, onPractice = {}, onToggleSound = { toggled = true })
+                }
+            }
+        }
+        compose.onNodeWithText("పాఠం ప్రారంభించండి").performClick()
+        assertEquals(listOf(Sfx.TAP), played)
+        compose.onNodeWithContentDescription("Sound effects on").performClick()
+        assertEquals(true, toggled)
+    }
+
+    @Test
+    fun answerOptionsDoNotPlayTap() {
+        // Answer options get their correct/wrong sound from the ViewModel, not a tap.
+        val played = mutableListOf<Sfx>()
+        compose.setContent {
+            AksharaTheme {
+                CompositionLocalProvider(LocalSoundPlayer provides SoundPlayer { played += it }) {
+                    LessonScreen(inLesson(0), actions, micGranted)
+                }
+            }
+        }
+        compose.onNodeWithText("తాత").performClick()
+        assertEquals(emptyList<Sfx>(), played)
     }
 }

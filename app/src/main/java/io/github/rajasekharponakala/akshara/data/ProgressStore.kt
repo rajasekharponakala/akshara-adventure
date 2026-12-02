@@ -15,6 +15,10 @@ class ProgressStore(context: Context) {
         get() = prefs.getInt("streak", 0)
         private set(value) = prefs.edit().putInt("streak", value).apply()
 
+    var soundEffectsEnabled: Boolean
+        get() = prefs.getBoolean("sound_effects", true)
+        set(value) = prefs.edit().putBoolean("sound_effects", value).apply()
+
     val completedLessons: Set<String>
         get() = prefs.getStringSet("completed_lessons", emptySet()) ?: emptySet()
 

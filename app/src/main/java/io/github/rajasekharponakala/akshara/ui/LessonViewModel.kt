@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import io.github.rajasekharponakala.akshara.audio.AudioLevels
 import io.github.rajasekharponakala.akshara.audio.AudioPlayer
 import io.github.rajasekharponakala.akshara.audio.AudioRecorder
+import io.github.rajasekharponakala.akshara.audio.Sfx
+import io.github.rajasekharponakala.akshara.audio.SoundEffects
+import io.github.rajasekharponakala.akshara.audio.SoundPlayer
 import io.github.rajasekharponakala.akshara.data.ItemType
 import io.github.rajasekharponakala.akshara.data.Lesson
 import io.github.rajasekharponakala.akshara.data.LessonItem
@@ -127,6 +130,21 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
     private val progress = ProgressStore(application)
     private val recorder = AudioRecorder(16_000)
     private val player = AudioPlayer(16_000)
+    private val sounds = SoundEffects(application).also { it.enabled = progress.soundEffectsEnabled }
+
+    /** UI sounds for buttons; plays nothing while sound effects are switched off. */
+    val soundPlayer: SoundPlayer get() = sounds
+
+    private val _soundOn = MutableStateFlow(progress.soundEffectsEnabled)
+    val soundOn: StateFlow<Boolean> = _soundOn.asStateFlow()
+
+    fun toggleSound() {
+        val on = !_soundOn.value
+        progress.soundEffectsEnabled = on
+        sounds.enabled = on
+        _soundOn.value = on
+        if (on) sounds.play(Sfx.TAP)
+    }
     private var asr: TeluguAsrEngine? = null
     private var tts: TeluguTtsEngine? = null
     private var recordingTimeout: Job? = null
@@ -367,6 +385,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
         selected: String? = null
     ) {
         val currentState = _state.value
+        sounds.play(if (correct) Sfx.CORRECT else Sfx.WRONG)
         val firstAward = correct && item.id !in awardedItems
         if (firstAward) {
             awardedItems.add(item.id)
@@ -415,6 +434,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
             return
         }
         if (currentState.isPractice) progress.recordActivity() else progress.completeLesson(lesson.id)
+        sounds.play(Sfx.COMPLETE)
         _state.update {
             it.copy(
                 screen = Screen.COMPLETE,
@@ -457,6 +477,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
         // Engine close() is synchronized with inference, so it waits for in-flight work.
         asr?.close()
         tts?.close()
+        sounds.close()
         super.onCleared()
     }
 

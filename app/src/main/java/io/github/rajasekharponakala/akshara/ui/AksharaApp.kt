@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -61,6 +62,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -93,7 +96,19 @@ import io.github.rajasekharponakala.akshara.data.ItemType
 import io.github.rajasekharponakala.akshara.data.Lesson
 import io.github.rajasekharponakala.akshara.data.LessonItem
 import io.github.rajasekharponakala.akshara.audio.AudioLevels
+import io.github.rajasekharponakala.akshara.audio.Sfx
+import io.github.rajasekharponakala.akshara.audio.SoundPlayer
 import io.github.rajasekharponakala.akshara.data.TeluguText
+
+/** UI sound effects; silent by default so previews and screenshot tests make no noise. */
+internal val LocalSoundPlayer = staticCompositionLocalOf { SoundPlayer { } }
+
+/** Wraps a click handler so it also plays the tap sound. */
+@Composable
+private fun withTap(action: () -> Unit): () -> Unit {
+    val sounds = LocalSoundPlayer.current
+    return { sounds.play(Sfx.TAP); action() }
+}
 
 /** Meter position of [AudioLevels.TOO_QUIET_DBFS]: below it the meter turns amber. */
 private val QUIET_METER_FRACTION = AudioLevels.meterFraction(AudioLevels.TOO_QUIET_DBFS)
@@ -151,30 +166,35 @@ private fun rememberMicPermission(): MicPermission {
 fun AksharaApp() {
     val lessonViewModel: LessonViewModel = viewModel()
     val state by lessonViewModel.state.collectAsState()
+    val soundOn by lessonViewModel.soundOn.collectAsState()
     val mic = rememberMicPermission()
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-            when {
-                state.preparing -> PreparingScreen()
-                state.modelError != null -> MessageScreen(
-                    title = "మోడల్ సిద్ధం కాలేదు",
-                    body = state.modelError ?: "Unknown model error",
-                    buttonText = "మళ్లీ ప్రయత్నించండి",
-                    onButton = lessonViewModel::retryModels
-                )
-                state.screen == Screen.HOME -> HomeScreen(
-                    state,
-                    onStart = lessonViewModel::startLesson,
-                    onPractice = lessonViewModel::startPractice
-                )
-                state.screen == Screen.LESSON -> LessonScreen(state, lessonViewModel, mic)
-                state.screen == Screen.COMPLETE -> CompleteScreen(
-                    state,
-                    onHome = lessonViewModel::goHome,
-                    onNextLesson = { lessonViewModel.startLesson() },
-                    onPractice = lessonViewModel::startPractice
-                )
+    CompositionLocalProvider(LocalSoundPlayer provides lessonViewModel.soundPlayer) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                when {
+                    state.preparing -> PreparingScreen()
+                    state.modelError != null -> MessageScreen(
+                        title = "మోడల్ సిద్ధం కాలేదు",
+                        body = state.modelError ?: "Unknown model error",
+                        buttonText = "మళ్లీ ప్రయత్నించండి",
+                        onButton = lessonViewModel::retryModels
+                    )
+                    state.screen == Screen.HOME -> HomeScreen(
+                        state,
+                        onStart = lessonViewModel::startLesson,
+                        onPractice = lessonViewModel::startPractice,
+                        soundOn = soundOn,
+                        onToggleSound = lessonViewModel::toggleSound
+                    )
+                    state.screen == Screen.LESSON -> LessonScreen(state, lessonViewModel, mic)
+                    state.screen == Screen.COMPLETE -> CompleteScreen(
+                        state,
+                        onHome = lessonViewModel::goHome,
+                        onNextLesson = { lessonViewModel.startLesson() },
+                        onPractice = lessonViewModel::startPractice
+                    )
+                }
             }
         }
     }
@@ -215,12 +235,19 @@ internal fun MessageScreen(title: String, body: String, buttonText: String, onBu
         Spacer(Modifier.height(12.dp))
         Text(body, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onButton) { Text(buttonText) }
+        Button(onClick = withTap(onButton)) { Text(buttonText) }
     }
 }
 
 @Composable
-internal fun HomeScreen(state: LessonUiState, onStart: (String?) -> Unit, onPractice: () -> Unit) {
+internal fun HomeScreen(
+    state: LessonUiState,
+    onStart: (String?) -> Unit,
+    onPractice: () -> Unit,
+    soundOn: Boolean = true,
+    onToggleSound: () -> Unit = {}
+) {
+    val tap = LocalSoundPlayer.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -247,6 +274,13 @@ internal fun HomeScreen(state: LessonUiState, onStart: (String?) -> Unit, onPrac
                         "Learn Telugu by speaking",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onToggleSound) {
+                    Icon(
+                        if (soundOn) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                        contentDescription = if (soundOn) "Sound effects on" else "Sound effects off",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Surface(
@@ -284,17 +318,17 @@ internal fun HomeScreen(state: LessonUiState, onStart: (String?) -> Unit, onPrac
                     completed = lesson.id in state.completedLessons,
                     locked = locked,
                     current = lesson.id == state.nextLesson?.id,
-                    onClick = if (locked) null else ({ onStart(lesson.id) })
+                    onClick = if (locked) null else ({ tap.play(Sfx.TAP); onStart(lesson.id) })
                 )
             }
 
             Spacer(Modifier.height(20.dp))
-            PracticeCard(enabled = state.canPractice, onClick = onPractice)
+            PracticeCard(enabled = state.canPractice, onClick = withTap(onPractice))
         }
 
         val next = state.nextLesson
         Button(
-            onClick = { if (next != null) onStart(next.id) else onPractice() },
+            onClick = withTap { if (next != null) onStart(next.id) else onPractice() },
             modifier = Modifier.fillMaxWidth().padding(20.dp).height(58.dp),
             shape = RoundedCornerShape(18.dp)
         ) {
@@ -472,10 +506,10 @@ internal fun LessonScreen(state: LessonUiState, viewModel: LessonActions, mic: M
             title = { Text("పాఠం ఆపాలా?") },
             text = { Text("ఇప్పటివరకు సంపాదించిన XP ఉంటుంది, కానీ ఈ పాఠం పూర్తి కాదు.") },
             confirmButton = {
-                TextButton(onClick = { confirmExit = false; viewModel.goHome() }) { Text("ఆపండి") }
+                TextButton(onClick = withTap { confirmExit = false; viewModel.goHome() }) { Text("ఆపండి") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmExit = false }) { Text("కొనసాగించండి") }
+                TextButton(onClick = withTap { confirmExit = false }) { Text("కొనసాగించండి") }
             }
         )
     }
@@ -485,7 +519,7 @@ internal fun LessonScreen(state: LessonUiState, viewModel: LessonActions, mic: M
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { confirmExit = true }) {
+            IconButton(onClick = withTap { confirmExit = true }) {
                 Icon(Icons.Filled.Close, contentDescription = "Close lesson")
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -531,7 +565,7 @@ internal fun LessonScreen(state: LessonUiState, viewModel: LessonActions, mic: M
         ) {
             if (state.feedback?.correct == false) {
                 OutlinedButton(
-                    onClick = viewModel::retry,
+                    onClick = withTap(viewModel::retry),
                     modifier = Modifier.weight(1f).height(54.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
@@ -544,7 +578,7 @@ internal fun LessonScreen(state: LessonUiState, viewModel: LessonActions, mic: M
             val skippable = item.type == ItemType.SPEAK && state.feedback == null
             val canContinue = (state.feedback != null || skippable) && !state.isProcessing && !state.isRecording
             Button(
-                onClick = viewModel::next,
+                onClick = withTap(viewModel::next),
                 enabled = canContinue,
                 modifier = Modifier.weight(1f).height(54.dp),
                 shape = RoundedCornerShape(16.dp)
@@ -769,9 +803,9 @@ private fun MicPermissionCard(mic: MicPermission) {
             )
             Spacer(Modifier.height(12.dp))
             if (mic.permanentlyDenied) {
-                Button(onClick = mic.openSettings) { Text("సెట్టింగ్స్ తెరవండి") }
+                Button(onClick = withTap(mic.openSettings)) { Text("సెట్టింగ్స్ తెరవండి") }
             } else {
-                Button(onClick = mic.request) { Text("అనుమతి ఇవ్వండి") }
+                Button(onClick = withTap(mic.request)) { Text("అనుమతి ఇవ్వండి") }
             }
             Text(
                 "లేదా ఈ అంశాన్ని దాటవేయవచ్చు.",
@@ -855,7 +889,7 @@ internal fun CompleteScreen(
         Spacer(Modifier.height(36.dp))
         if (state.allLessonsCompleted || state.isPractice) {
             Button(
-                onClick = onPractice,
+                onClick = withTap(onPractice),
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -864,7 +898,7 @@ internal fun CompleteScreen(
             if (state.isPractice && !state.allLessonsCompleted) {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
-                    onClick = onNextLesson,
+                    onClick = withTap(onNextLesson),
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
@@ -873,7 +907,7 @@ internal fun CompleteScreen(
             }
         } else {
             Button(
-                onClick = onNextLesson,
+                onClick = withTap(onNextLesson),
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -882,7 +916,7 @@ internal fun CompleteScreen(
         }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
-            onClick = onHome,
+            onClick = withTap(onHome),
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
