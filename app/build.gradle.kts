@@ -63,10 +63,13 @@ android {
 
 // Robolectric normally downloads its Android runtime jar itself at test time, bypassing
 // Gradle's caching and retries. Resolve it through Gradle and run Robolectric offline.
-val robolectricRuntime: Configuration by configurations.creating
+// One configuration per SDK: both jars share Maven coordinates, so a single configuration
+// would let Gradle's version-conflict resolution silently keep only the newest one.
+val robolectricRuntime34: Configuration by configurations.creating
+val robolectricRuntime35: Configuration by configurations.creating
 val robolectricJarsDir = layout.buildDirectory.dir("robolectric-jars")
 val prepareRobolectricRuntime by tasks.registering(Copy::class) {
-    from(robolectricRuntime)
+    from(robolectricRuntime34, robolectricRuntime35)
     into(robolectricJarsDir)
 }
 tasks.withType<Test>().configureEach {
@@ -109,7 +112,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     // Robolectric 4.14.1 runtimes: SDK 34 runs ScreenshotTest (@Config), and SDK 35
     // (compileSdk) is used to load the app's resources.
-    robolectricRuntime("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
-    robolectricRuntime("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
+    robolectricRuntime34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricRuntime35("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

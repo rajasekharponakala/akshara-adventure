@@ -96,6 +96,8 @@ def main() -> None:
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--text", default="అమ్మ")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--no-sentence-end", action="store_true",
+                        help="reproduce the old behaviour (no full stop added) for comparison")
     args = parser.parse_args()
 
     tokenizer = json.loads((args.model_dir / "tokenizer.json").read_text())
@@ -120,7 +122,12 @@ def main() -> None:
         for name in ("encoder", "decoder", "conditioning", "vocoder_step")
     }
 
-    tokens = phonemize(args.text, phone_to_id)
+    # Mirror of TeluguTtsEngine.withSentenceEnd: unpunctuated text gets a full stop,
+    # otherwise Spanda cuts the final vowel short and ends at full volume.
+    text = args.text.rstrip()
+    if text and text[-1] not in ".?!," and not args.no_sentence_end:
+        text += "."
+    tokens = phonemize(text, phone_to_id)
     encoded, log_durations = run(
         sessions["encoder"],
         {

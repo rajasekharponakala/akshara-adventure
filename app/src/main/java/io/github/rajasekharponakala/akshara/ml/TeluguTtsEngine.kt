@@ -41,7 +41,7 @@ class TeluguTtsEngine(
 
     @Synchronized
     fun synthesize(text: String): SynthesisResult {
-        val tokens = frontend.phonemize(text)
+        val tokens = frontend.phonemize(withSentenceEnd(text))
         val encoderOutputs = run(sessions.getValue("encoder")) { inputs ->
             inputs["tokens"] = longTensor(env, tokens, 1, tokens.size.toLong())
             inputs["voice"] = longTensor(env, longArrayOf(0), 1)
@@ -217,6 +217,19 @@ class TeluguTtsEngine(
             return session.runAndCopy(inputs)
         } finally {
             inputs.values.forEach { it.close() }
+        }
+    }
+
+    companion object {
+        /**
+         * Spanda treats unpunctuated text as unfinished: for an isolated word the final vowel
+         * is cut short and the audio ends at full volume (e.g. అక్క: last vowel 5 frames,
+         * last 10 ms frame at 100% of peak). With a full stop the vowel is completed and the
+         * utterance decays to silence (9 frames, last frame ~1% of peak).
+         */
+        fun withSentenceEnd(text: String): String {
+            val trimmed = text.trimEnd()
+            return if (trimmed.isEmpty() || trimmed.last() in ".?!,") trimmed else "$trimmed."
         }
     }
 

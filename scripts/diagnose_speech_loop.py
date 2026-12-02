@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import unicodedata
@@ -46,9 +47,28 @@ def app_normalize(text: str) -> str:
     return "".join(ch for ch in normalized if "\u0c00" <= ch <= "\u0c7f" or ch.isalnum())
 
 
+_UNASPIRATED = str.maketrans("ఖఘఛఝఠఢథధఫభళ", "కగచజటడతదపబల")
+_INDEPENDENT = {"ు": "ఉ", "ూ": "ఊ", "ొ": "ఒ", "ో": "ఓ", "ె": "ఎ", "ే": "ఏ"}
+
+
+def app_fold(text: str) -> str:
+    """Mirror of TeluguText.fold: v/y glides, aspiration, ళ~ల and stray digits."""
+    text = "".join(ch for ch in unicodedata.normalize("NFC", text) if not "0" <= ch <= "9")
+    words = []
+    for word in re.split(r"\s+", text):
+        if len(word) >= 2 and word[0] == "వ" and word[1] in "ుూొో":
+            word = word[1:]
+        if len(word) >= 2 and word[0] == "య" and word[1] in "ెే":
+            word = word[1:]
+        if word[:1] in _INDEPENDENT:
+            word = _INDEPENDENT[word[0]] + word[1:]
+        words.append(word)
+    return app_normalize(" ".join(words).translate(_UNASPIRATED))
+
+
 def app_similarity(first: str, second: str) -> float:
-    """Mirror of TeluguText.similarity (normalized Levenshtein)."""
-    left, right = app_normalize(first), app_normalize(second)
+    """Mirror of TeluguText.matchScore: normalized Levenshtein after app_fold."""
+    left, right = app_fold(first), app_fold(second)
     if left == right:
         return 1.0
     if not left or not right:

@@ -171,7 +171,7 @@ class ScreenshotTest {
 
     @Test
     fun speak_recording() = snap("09_speak_recording") {
-        LessonScreen(inLesson(1).copy(isRecording = true, recordingSeconds = 3), actions, micGranted)
+        LessonScreen(inLesson(1).copy(isRecording = true, recordingSeconds = 3, recordingLevel = 0.62f), actions, micGranted)
     }
 
     @Test

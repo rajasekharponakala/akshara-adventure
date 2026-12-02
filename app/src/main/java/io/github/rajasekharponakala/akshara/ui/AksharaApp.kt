@@ -74,7 +74,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -89,7 +92,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.rajasekharponakala.akshara.data.ItemType
 import io.github.rajasekharponakala.akshara.data.Lesson
 import io.github.rajasekharponakala.akshara.data.LessonItem
+import io.github.rajasekharponakala.akshara.audio.AudioLevels
 import io.github.rajasekharponakala.akshara.data.TeluguText
+
+/** Meter position of [AudioLevels.TOO_QUIET_DBFS]: below it the meter turns amber. */
+private val QUIET_METER_FRACTION = AudioLevels.meterFraction(AudioLevels.TOO_QUIET_DBFS)
 
 /** Microphone permission state, requested only when a speaking exercise needs it. */
 internal class MicPermission(
@@ -623,6 +630,13 @@ private fun ListenExercise(state: LessonUiState, item: LessonItem, viewModel: Le
 
 @Composable
 private fun SpeakExercise(state: LessonUiState, item: LessonItem, viewModel: LessonActions, mic: MicPermission) {
+    // A tick when capture has actually started, so learners don't speak into the dead time
+    // before the microphone opens (losing the first syllable drops 18/18 to ~11/18).
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state.isRecording) {
+        if (state.isRecording) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+
     // Ask for the microphone in context, the first time a speaking exercise appears.
     LaunchedEffect(Unit) { if (!mic.granted && !mic.permanentlyDenied) mic.request() }
 
@@ -682,6 +696,19 @@ private fun SpeakExercise(state: LessonUiState, item: LessonItem, viewModel: Les
                     )
                 }
                 Spacer(Modifier.height(8.dp))
+                if (state.isRecording) {
+                    // Live level so the learner can see they are loud enough to be recognised.
+                    LinearProgressIndicator(
+                        progress = { state.recordingLevel },
+                        modifier = Modifier.width(160.dp).height(8.dp).semantics { contentDescription = "Microphone level" },
+                        color = if (state.recordingLevel < QUIET_METER_FRACTION) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.secondary
+                        }
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
                 Text(
                     if (state.isRecording) {
                         "వింటోంది… 0:%02d / 0:%02d · ఆపడానికి నొక్కండి".format(state.recordingSeconds, MAX_RECORDING_SECONDS)
@@ -707,7 +734,7 @@ private fun SpeakExercise(state: LessonUiState, item: LessonItem, viewModel: Les
                         transcript.ifBlank { "—" },
                         style = MaterialTheme.typography.titleLarge
                     )
-                    val match = (TeluguText.similarity(transcript, item.target) * 100).toInt()
+                    val match = (TeluguText.matchScore(transcript, item.target) * 100).toInt()
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { match / 100f },

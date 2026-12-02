@@ -3,6 +3,7 @@ package io.github.rajasekharponakala.akshara.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.rajasekharponakala.akshara.audio.AudioLevels
 import io.github.rajasekharponakala.akshara.audio.AudioPlayer
 import io.github.rajasekharponakala.akshara.audio.AudioRecorder
 import io.github.rajasekharponakala.akshara.data.ItemType
@@ -46,6 +47,8 @@ data class LessonUiState(
     val isPlaying: Boolean = false,
     val isRecording: Boolean = false,
     val recordingSeconds: Int = 0,
+    /** Live microphone level, 0..1, while recording. */
+    val recordingLevel: Float = 0f,
     val isProcessing: Boolean = false,
     val earnedXp: Int = 0,
     /** Items answered correctly without any wrong attempt in this session. */
@@ -269,9 +272,13 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
                     it.copy(isRecording = true, recordingSeconds = 0, transcript = null, feedback = null, error = null)
                 }
                 recordingTimeout = viewModelScope.launch {
-                    repeat(MAX_RECORDING_SECONDS) {
-                        delay(1_000L)
-                        _state.update { it.copy(recordingSeconds = it.recordingSeconds + 1) }
+                    val ticks = MAX_RECORDING_SECONDS * 1_000 / LEVEL_TICK_MS
+                    repeat(ticks) { tick ->
+                        delay(LEVEL_TICK_MS.toLong())
+                        val level = AudioLevels.meterFraction(recorder.currentLevelDbfs)
+                        _state.update {
+                            it.copy(recordingSeconds = (tick + 1) * LEVEL_TICK_MS / 1_000, recordingLevel = level)
+                        }
                     }
                     stopRecording()
                 }
@@ -287,7 +294,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
         if (!_state.value.isRecording) return
         val item = _state.value.currentItem ?: return
         recordingTimeout?.cancel()
-        _state.update { it.copy(isRecording = false, isProcessing = true) }
+        _state.update { it.copy(isRecording = false, isProcessing = true, recordingLevel = 0f) }
         viewModelScope.launch {
             try {
                 val audio = withContext(Dispatchers.IO) { recorder.stopAndRead() }
@@ -296,6 +303,17 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
                         it.copy(
                             isProcessing = false,
                             error = "రికార్డింగ్ చాలా చిన్నది. పూర్తి వాక్యం చెప్పి తర్వాత ఆపండి."
+                        )
+                    }
+                    return@launch
+                }
+                if (AudioLevels.isTooQuiet(audio)) {
+                    // Grading a near-silent clip would show a nonsense transcript as "wrong";
+                    // ask the learner to speak up instead, without counting an attempt.
+                    _state.update {
+                        it.copy(
+                            isProcessing = false,
+                            error = "చాలా నెమ్మదిగా వినిపించింది. ఫోన్‌ను నోటికి దగ్గరగా పెట్టి కొంచెం గట్టిగా చెప్పండి."
                         )
                     }
                     return@launch
@@ -446,5 +464,6 @@ class LessonViewModel(application: Application) : AndroidViewModel(application),
         /** 0.3 s at 16 kHz: anything shorter cannot contain a phrase. */
         const val MIN_RECORDING_SAMPLES = 4_800
         const val REVEAL_AFTER_ATTEMPTS = 2
+        const val LEVEL_TICK_MS = 100
     }
 }

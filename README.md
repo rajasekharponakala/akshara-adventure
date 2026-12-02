@@ -32,6 +32,21 @@ bash scripts/prepare_models.sh
 
 GitHub Actions runs the same steps on every push and uploads `app-debug.apk` as an artifact.
 
+## Audio quality check
+
+```bash
+python3 scripts/audio_quality_check.py --asr-onnx <asr-int8/model_quantized.onnx> --asr-tokenizer <asr-source>
+```
+
+Synthesises every curriculum target with the Kotlin-equivalent TTS and checks that no clip ends cut off, then runs the `speak` phrases through simulated recording conditions (silence, quiet mic, noise, clipping, room echo, phone band, lost first syllable) and grades them exactly like the app. Results: [`evidence/audio_quality.json`](evidence/audio_quality.json).
+
+What it found and what the app now does:
+
+- **TTS cut off:** Spanda treats unpunctuated text as unfinished, so every listen word (18/36 clips) ended mid-vowel at full volume. The engine now adds a full stop (0/36 cut off). Separately, `AudioPlayer` slept for the clip length and then flushed, cutting the tail by the device's output latency; it now pads 120 ms / 200 ms of silence, fades the last 15 ms and waits for the playback head. Slowing speech was tested and rejected: 1.25x durations drop ASR intelligibility from 18/18 to 15/18.
+- **ASR scoring:** the model writes spoken variants (ఉంది → వుంది, aspiration, ళ/ల, stray digits). `TeluguText.matchScore` folds these before comparing; vowel length and voicing are still graded, and no transcript ever scores above 0.63 against a wrong phrase.
+- **Quiet recordings** (loudest speech below −42 dBFS, where recognition collapses) are not graded; the learner is asked to speak closer. A live level meter shows while recording, and a haptic tick marks when capture has actually started (losing the first 150 ms drops 18/18 to ~11/18).
+- Trimming silence before ASR was tested and rejected: it hurts noisy recordings (16/18 → 2/18).
+
 ## Screenshot tests
 
 Every screen (home, listen, speak, mic-denied, exit dialog, completion, practice, loading and error states) is rendered on the JVM with Robolectric + [Roborazzi](https://github.com/takahirom/roborazzi) — no emulator or models needed — and stored as reference PNGs in [`app/src/test/screenshots/`](app/src/test/screenshots). The same tests also tap a few buttons to check they reach the right action.

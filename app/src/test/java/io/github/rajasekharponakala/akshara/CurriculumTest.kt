@@ -1,6 +1,7 @@
 package io.github.rajasekharponakala.akshara
 
 import io.github.rajasekharponakala.akshara.data.Lesson
+import io.github.rajasekharponakala.akshara.data.TeluguText
 import io.github.rajasekharponakala.akshara.data.LessonItem
 import io.github.rajasekharponakala.akshara.data.ItemType
 import io.github.rajasekharponakala.akshara.ui.PRACTICE_ID
@@ -143,6 +144,15 @@ class CurriculumTest {
         assertEquals(3, practice.items.count { it.type == ItemType.SPEAK })
         practice.items.filter { it.type == ItemType.LISTEN }.forEach {
             assertEquals(setOf("అ", "ఆ", "ఇ"), it.options.toSet())
+        }
+    }
+
+    @Test
+    fun speakTargetsStayDistinguishableAfterFolding() {
+        // A learner saying one phrase must never pass as another.
+        val targets = items().filter { it.getString("type") == "speak" }.map { it.getString("target") }
+        for (a in targets) for (b in targets) if (a != b) {
+            assertTrue("$a ~ $b", TeluguText.matchScore(a, b) < 0.65)
         }
     }
 }

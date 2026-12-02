@@ -14,6 +14,11 @@ class AudioRecorder(private val sampleRate: Int = 16_000) {
     private var worker: Thread? = null
     private var samples = ShortArray(0)
 
+    /** Level of the most recent buffer in dBFS, for a live meter. */
+    @Volatile
+    var currentLevelDbfs: Double = -96.0
+        private set
+
     fun start(maxSeconds: Int = 12) {
         check(!recording) { "Recorder is already running" }
         val minBuffer = AudioRecord.getMinBufferSize(
@@ -37,6 +42,7 @@ class AudioRecorder(private val sampleRate: Int = 16_000) {
         val buffer = ShortArray(minBuffer / 2)
         val captured = ShortArray(maxSamples)
         var count = 0
+        currentLevelDbfs = -96.0
         recording = true
         record.startRecording()
 
@@ -47,6 +53,10 @@ class AudioRecorder(private val sampleRate: Int = 16_000) {
                     if (read <= 0) break
                     buffer.copyInto(captured, count, 0, read)
                     count += read
+                    var sum = 0.0
+                    for (index in 0 until read) sum += buffer[index].toDouble() * buffer[index]
+                    val rms = kotlin.math.sqrt(sum / read) / 32768.0
+                    currentLevelDbfs = if (rms > 0) 20 * kotlin.math.log10(rms) else -96.0
                 }
             } finally {
                 if (record.recordingState == AudioRecord.RECORDSTATE_RECORDING) {

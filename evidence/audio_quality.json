@@ -1,0 +1,1305 @@
+{
+  "purpose": "Audio quality check for the app's speech loop (TTS output and ASR robustness).",
+  "tts": {
+    "cut_off_ratio": 0.1,
+    "cut_off_before_fix": 18,
+    "cut_off_after_fix": 0,
+    "total": 36,
+    "items": [
+      {
+        "type": "listen",
+        "target": "అమ్మ",
+        "seconds": 0.31,
+        "tail_ratio": 0.005,
+        "tail_ratio_without_sentence_end": 0.568
+      },
+      {
+        "type": "speak",
+        "target": "నా పేరు రాజా.",
+        "seconds": 1.05,
+        "tail_ratio": 0.014,
+        "tail_ratio_without_sentence_end": 0.014
+      },
+      {
+        "type": "listen",
+        "target": "ఆట",
+        "seconds": 0.25,
+        "tail_ratio": 0.07,
+        "tail_ratio_without_sentence_end": 0.478
+      },
+      {
+        "type": "speak",
+        "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+        "seconds": 2.01,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.003
+      },
+      {
+        "type": "listen",
+        "target": "ఇల్లు",
+        "seconds": 0.34,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.508
+      },
+      {
+        "type": "speak",
+        "target": "నాకు తెలుగు అంటే ఇష్టం.",
+        "seconds": 1.68,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.004
+      },
+      {
+        "type": "listen",
+        "target": "కల",
+        "seconds": 0.24,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.711
+      },
+      {
+        "type": "speak",
+        "target": "నేను మీకు సహాయం చేస్తాను.",
+        "seconds": 1.92,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.003
+      },
+      {
+        "type": "listen",
+        "target": "కాల",
+        "seconds": 0.28,
+        "tail_ratio": 0.007,
+        "tail_ratio_without_sentence_end": 0.482
+      },
+      {
+        "type": "speak",
+        "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+        "seconds": 2.48,
+        "tail_ratio": 0.001,
+        "tail_ratio_without_sentence_end": 0.001
+      },
+      {
+        "type": "listen",
+        "target": "కిల",
+        "seconds": 0.28,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 1.0
+      },
+      {
+        "type": "speak",
+        "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+        "seconds": 3.06,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.002
+      },
+      {
+        "type": "listen",
+        "target": "అక్క",
+        "seconds": 0.35,
+        "tail_ratio": 0.009,
+        "tail_ratio_without_sentence_end": 1.0
+      },
+      {
+        "type": "speak",
+        "target": "నాకు ఒక అక్క ఉంది.",
+        "seconds": 1.36,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.002
+      },
+      {
+        "type": "listen",
+        "target": "నాన్న",
+        "seconds": 0.4,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.501
+      },
+      {
+        "type": "speak",
+        "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+        "seconds": 1.73,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.003
+      },
+      {
+        "type": "listen",
+        "target": "తాత",
+        "seconds": 0.39,
+        "tail_ratio": 0.016,
+        "tail_ratio_without_sentence_end": 0.564
+      },
+      {
+        "type": "speak",
+        "target": "మా తాతయ్య కథలు చెబుతారు.",
+        "seconds": 1.86,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.003
+      },
+      {
+        "type": "listen",
+        "target": "పండు",
+        "seconds": 0.38,
+        "tail_ratio": 0.005,
+        "tail_ratio_without_sentence_end": 0.603
+      },
+      {
+        "type": "speak",
+        "target": "నాకు మామిడి పండు ఇష్టం.",
+        "seconds": 1.76,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.004
+      },
+      {
+        "type": "listen",
+        "target": "పాలు",
+        "seconds": 0.38,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.506
+      },
+      {
+        "type": "speak",
+        "target": "ఉదయం నేను పాలు తాగుతాను.",
+        "seconds": 1.87,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.003
+      },
+      {
+        "type": "listen",
+        "target": "పసుపు",
+        "seconds": 0.54,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.529
+      },
+      {
+        "type": "speak",
+        "target": "నాకు పసుపు రంగు ఇష్టం.",
+        "seconds": 1.72,
+        "tail_ratio": 0.005,
+        "tail_ratio_without_sentence_end": 0.005
+      },
+      {
+        "type": "listen",
+        "target": "బడి",
+        "seconds": 0.33,
+        "tail_ratio": 0.005,
+        "tail_ratio_without_sentence_end": 0.439
+      },
+      {
+        "type": "speak",
+        "target": "నేను బడికి వెళ్తున్నాను.",
+        "seconds": 1.57,
+        "tail_ratio": 0.003,
+        "tail_ratio_without_sentence_end": 0.003
+      },
+      {
+        "type": "listen",
+        "target": "పని",
+        "seconds": 0.32,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.533
+      },
+      {
+        "type": "speak",
+        "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+        "seconds": 2.04,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.004
+      },
+      {
+        "type": "listen",
+        "target": "రాత్రి",
+        "seconds": 0.49,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.319
+      },
+      {
+        "type": "speak",
+        "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+        "seconds": 2.33,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.002
+      },
+      {
+        "type": "listen",
+        "target": "పువ్వు",
+        "seconds": 0.42,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.861
+      },
+      {
+        "type": "speak",
+        "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+        "seconds": 1.98,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.002
+      },
+      {
+        "type": "listen",
+        "target": "పుస్తకం",
+        "seconds": 0.57,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.521
+      },
+      {
+        "type": "speak",
+        "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+        "seconds": 2.1,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.002
+      },
+      {
+        "type": "listen",
+        "target": "ఎరుపు",
+        "seconds": 0.43,
+        "tail_ratio": 0.004,
+        "tail_ratio_without_sentence_end": 0.764
+      },
+      {
+        "type": "speak",
+        "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+        "seconds": 2.1,
+        "tail_ratio": 0.002,
+        "tail_ratio_without_sentence_end": 0.002
+      }
+    ]
+  },
+  "asr": {
+    "threshold": 0.8,
+    "conditions": {
+      "clean": {
+        "pass_before_folding": 18,
+        "pass": 18,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుగు అంటే ఇష్టం.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేనుమీకుసహాయం చేస్తాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "రోజు మీకు ఎలా సహాయం చేయగలను.",
+            "score_before_folding": 0.958,
+            "score": 0.958
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు ఒక అక్క ఉంది",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మానాన్న ఇంట్లో వన్నారు.",
+            "score_before_folding": 0.95,
+            "score": 0.95
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మా తాతయ్యన కథలు చెబుతారు.",
+            "score_before_folding": 0.952,
+            "score": 0.952
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకుమామిడి పండు ఇష్టం",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదయం నేను పాలను తాగుతాను.",
+            "score_before_folding": 0.952,
+            "score": 0.952
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు పసుపు రంగు ఇష్టం",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడికి వెళ్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడుపని్ చేస్తున్నాను.",
+            "score_before_folding": 0.963,
+            "score": 0.963
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "పువ్వు ఎరుపు రంగులో ఉంది.",
+            "score_before_folding": 0.955,
+            "score": 0.955
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "తయ చేసి నెమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.96,
+            "score": 0.96
+          }
+        ]
+      },
+      "silence 0.8s before, 1.5s after": {
+        "pass_before_folding": 18,
+        "pass": 18,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుగు అంటే ఇష్టం.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేను మీకు సహాయం చేస్తాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు ఒక అస్క వంది.",
+            "score_before_folding": 0.857,
+            "score": 0.857
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మా నాన్న ఇంప్ లో వన్నారు.",
+            "score_before_folding": 0.9,
+            "score": 0.9
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మాక తాతయ్యన కథలు చెబుతారు.",
+            "score_before_folding": 0.909,
+            "score": 0.909
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకు మామిడి పండుకు ఇష్టం",
+            "score_before_folding": 0.905,
+            "score": 0.905
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదయం నేను పాలకు తాగుతాను.",
+            "score_before_folding": 0.952,
+            "score": 0.952
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు పసుపురు రంగు ఇష్టం",
+            "score_before_folding": 0.9,
+            "score": 0.9
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడికి వెళ్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడు పనిక్ చేసుకున్నాను.",
+            "score_before_folding": 0.857,
+            "score": 0.857
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "ఈ పువ్వు ఎరుపును రంగులో వుంది.",
+            "score_before_folding": 0.84,
+            "score": 0.917
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "దయ చేసి ఈ నిమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.923,
+            "score": 0.923
+          }
+        ]
+      },
+      "quiet mic (-20 dB)": {
+        "pass_before_folding": 15,
+        "pass": 15,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుగు అంపరి ఇష్టం.",
+            "score_before_folding": 0.85,
+            "score": 0.85
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేను మీకు సహాయం చేస్తాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "ఈది రోజు మీకు ఎలా సహాయం చేయగలను.",
+            "score_before_folding": 0.923,
+            "score": 0.923
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేఫ్ చేయబడింది.",
+            "score_before_folding": 0.971,
+            "score": 0.971
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు క పాస్కర్ వుంది.",
+            "score_before_folding": 0.529,
+            "score": 0.625
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మాకు నాన్న ఇంట్ లో వున్నారు.",
+            "score_before_folding": 0.826,
+            "score": 0.909
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మాకు శాతయ్యిన కథలు చెబుతారు.",
+            "score_before_folding": 0.792,
+            "score": 0.792
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకు మామిడు పండు పుస్టం.",
+            "score_before_folding": 0.8,
+            "score": 0.8
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదయం నేను పాలిక సాగుతాను",
+            "score_before_folding": 0.857,
+            "score": 0.857
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు పసుపు రందు కిష్టం",
+            "score_before_folding": 0.842,
+            "score": 0.842
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడిపిటి వెళ్తున్నాను.",
+            "score_before_folding": 0.87,
+            "score": 0.87
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "పము ఎరుపురు రంగులకు వుంది.",
+            "score_before_folding": 0.5,
+            "score": 0.591
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండు పుస్తకాలు కావాలి",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "చేసిది నమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.8,
+            "score": 0.8
+          }
+        ]
+      },
+      "noise SNR 20 dB": {
+        "pass_before_folding": 18,
+        "pass": 18,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుగు అంతే ఇష్టం.",
+            "score_before_folding": 0.947,
+            "score": 0.947
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేను మీకు సహాయం చేస్తాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు ఒక అక్క వుంది.",
+            "score_before_folding": 0.867,
+            "score": 1.0
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మా నాన్న ఇంట్ లో వున్నారు.",
+            "score_before_folding": 0.905,
+            "score": 1.0
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మాక తాతయ్యన కథలు చెబుతారు.",
+            "score_before_folding": 0.909,
+            "score": 0.909
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకు మామిడి పండుక ఇష్టం",
+            "score_before_folding": 0.95,
+            "score": 0.95
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదయం నేను పాలక సాగుతాను.",
+            "score_before_folding": 0.9,
+            "score": 0.9
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు పసుపురు రంగుకీఇష్టం",
+            "score_before_folding": 0.818,
+            "score": 0.818
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడికి వెళ్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడు పనిప్ చేస్తున్నాను.",
+            "score_before_folding": 0.929,
+            "score": 0.929
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "ఈ పూవ్వు ఎరుపురు రంగులో వుంది.",
+            "score_before_folding": 0.8,
+            "score": 0.875
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "తయ చేసి ఈ నెమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.923,
+            "score": 0.923
+          }
+        ]
+      },
+      "noise SNR 10 dB": {
+        "pass_before_folding": 17,
+        "pass": 17,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుగు అంపిని ఇష్టం.",
+            "score_before_folding": 0.81,
+            "score": 0.81
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేను మీకు సహాయం చేస్తాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "ఈద రోజు మీకు ఎలాి సహాయం చేయదలను.",
+            "score_before_folding": 0.885,
+            "score": 0.885
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం ఫేస్ చేయబడింది.",
+            "score_before_folding": 0.941,
+            "score": 0.941
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు ఒక అక్క వుంది.",
+            "score_before_folding": 0.867,
+            "score": 1.0
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మాు నాన్న ఇంట్ లోి వున్నారు.",
+            "score_before_folding": 0.826,
+            "score": 0.909
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మాక శాతయ్య కథలకు చెబుతారు.",
+            "score_before_folding": 0.864,
+            "score": 0.864
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకు మామిడి పండు పుష్టం.",
+            "score_before_folding": 0.9,
+            "score": 0.9
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదయం నేను పాలుకు సాగుతాను.",
+            "score_before_folding": 0.864,
+            "score": 0.864
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు పసుపురు రంగు తీష్టం",
+            "score_before_folding": 0.81,
+            "score": 0.81
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడికిని వెళ్తున్నాను.",
+            "score_before_folding": 0.913,
+            "score": 0.913
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "పూము ఎరుపురు రంగులో వుంది.",
+            "score_before_folding": 0.591,
+            "score": 0.682
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండుకు పుస్తకాలు కావాలి",
+            "score_before_folding": 0.923,
+            "score": 0.923
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "్రై చేసిది నెమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.821,
+            "score": 0.821
+          }
+        ]
+      },
+      "clipping (+12 dB)": {
+        "pass_before_folding": 18,
+        "pass": 18,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుగు అంతి ఇష్టం.",
+            "score_before_folding": 0.895,
+            "score": 0.895
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేను మీకు సహాయం చేస్తాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు ఒక అక్క ఉుంది.",
+            "score_before_folding": 0.933,
+            "score": 0.933
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మా నాన్న ఇంట్ లో వన్నారు.",
+            "score_before_folding": 0.95,
+            "score": 0.95
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మాకు తాతయ్యిన కథలు చెబుతారు.",
+            "score_before_folding": 0.833,
+            "score": 0.833
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకు మామిడి పండు ఇష్టం.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదయం నేను పాలక తాగుతాను.",
+            "score_before_folding": 0.95,
+            "score": 0.95
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు పసుపురు రంగు ఇష్టం",
+            "score_before_folding": 0.9,
+            "score": 0.9
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడికిన వెళ్తున్నాను.",
+            "score_before_folding": 0.955,
+            "score": 0.955
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "ఈ మువ్వు ఎరుపురు రంగులో వుంది.",
+            "score_before_folding": 0.8,
+            "score": 0.875
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండు పుస్తకాలు కావాలి",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "దయ చేసి ఈ నెమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.962,
+            "score": 0.962
+          }
+        ]
+      },
+      "room echo (RT60 0.5 s)": {
+        "pass_before_folding": 13,
+        "pass": 14,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుగు అంటే ఇష్టంు.",
+            "score_before_folding": 0.95,
+            "score": 0.95
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేను మీకుచ్ సహాయ చేస్తాను",
+            "score_before_folding": 0.864,
+            "score": 0.864
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "రోజు మీకు ఎలా సహాయ చేయగలను ు.",
+            "score_before_folding": 0.875,
+            "score": 0.875
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు ఒక తక్క వుంది.",
+            "score_before_folding": 0.8,
+            "score": 0.929
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మాకు దాన్న ఇంట్లోు వున్నారు.",
+            "score_before_folding": 0.75,
+            "score": 0.826
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మ ప్ ు కదు చపుతార.",
+            "score_before_folding": 0.45,
+            "score": 0.45
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకు మామిటి్ పటు నస్టర్.",
+            "score_before_folding": 0.6,
+            "score": 0.6
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదనం నేను పాలకు తాగుతాను.",
+            "score_before_folding": 0.905,
+            "score": 0.905
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు కోసంక గ్రండు ఇష్టం.",
+            "score_before_folding": 0.65,
+            "score": 0.65
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడికి వెళ్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ప్పుడు పని చేస్తున్నాను.",
+            "score_before_folding": 0.962,
+            "score": 0.962
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "దాన్త్రి నేను పుస్తకం చదువుతాను",
+            "score_before_folding": 0.893,
+            "score": 0.893
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "భము ఎరుపు రంగులో వుంది.",
+            "score_before_folding": 0.636,
+            "score": 0.727
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "దర్ చేసిని నిమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.821,
+            "score": 0.821
+          }
+        ]
+      },
+      "phone band 300-3400 Hz": {
+        "pass_before_folding": 13,
+        "pass": 13,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "నా పేరు రాజా",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "నాకు తెలుము అంపెని ఇష్టం.",
+            "score_before_folding": 0.762,
+            "score": 0.762
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "నేను మీకు సహాయం చేస్తాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "నాకు ఒక హక్కమ ంది.",
+            "score_before_folding": 0.857,
+            "score": 0.857
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "మాకు నాన్న గింప్ లోి వున్నారు.",
+            "score_before_folding": 0.68,
+            "score": 0.75
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "మాక తాతయ్యన కథలు చెబుతారు.",
+            "score_before_folding": 0.909,
+            "score": 0.909
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "నాకు మామిడిక పండు తీష్టం.",
+            "score_before_folding": 0.857,
+            "score": 0.857
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "ఉదయం నేను బాలక తాగుతాను.",
+            "score_before_folding": 0.9,
+            "score": 0.9
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "నాకు పొసపు రంగు తీస్టం",
+            "score_before_folding": 0.737,
+            "score": 0.737
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "నేను బడికిన వెళ్తున్నాను.",
+            "score_before_folding": 0.955,
+            "score": 0.955
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "రాత్రి నేను పుత్తకం చదువుతాను.",
+            "score_before_folding": 0.962,
+            "score": 0.962
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "న భూము ఎరుపుడు రంగులో ఉుంది.",
+            "score_before_folding": 0.609,
+            "score": 0.609
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "ట్రై చేసిది నెమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.793,
+            "score": 0.793
+          }
+        ]
+      },
+      "first 150 ms not captured": {
+        "pass_before_folding": 10,
+        "pass": 11,
+        "total": 18,
+        "items": [
+          {
+            "target": "నా పేరు రాజా.",
+            "transcript": "పేరు రాజా",
+            "score_before_folding": 0.8,
+            "score": 0.8
+          },
+          {
+            "target": "నేను తెలుగు నేర్చుకుంటున్నాను.",
+            "transcript": "నేనుతెలుగు నేర్చుకుంటున్నాను",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు తెలుగు అంటే ఇష్టం.",
+            "transcript": "తెలుగు అంతే ఇష్టం",
+            "score_before_folding": 0.737,
+            "score": 0.737
+          },
+          {
+            "target": "నేను మీకు సహాయం చేస్తాను.",
+            "transcript": "ు మీకు సహాయం చేస్తాను",
+            "score_before_folding": 0.857,
+            "score": 0.81
+          },
+          {
+            "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+            "transcript": "రోజు మీకు ఎలా సహాయం చేయలను.",
+            "score_before_folding": 0.917,
+            "score": 0.917
+          },
+          {
+            "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+            "score_before_folding": 1.0,
+            "score": 1.0
+          },
+          {
+            "target": "నాకు ఒక అక్క ఉంది.",
+            "transcript": "క క అక్క వంది",
+            "score_before_folding": 0.643,
+            "score": 0.643
+          },
+          {
+            "target": "మా నాన్న ఇంట్లో ఉన్నారు.",
+            "transcript": "నాన్న ఇంట్లో వున్నారు",
+            "score_before_folding": 0.8,
+            "score": 0.9
+          },
+          {
+            "target": "మా తాతయ్య కథలు చెబుతారు.",
+            "transcript": "తాతయ్యన కథలు చెబుతారు",
+            "score_before_folding": 0.85,
+            "score": 0.85
+          },
+          {
+            "target": "నాకు మామిడి పండు ఇష్టం.",
+            "transcript": "మామిడి పండు ఇష్టం",
+            "score_before_folding": 0.789,
+            "score": 0.789
+          },
+          {
+            "target": "ఉదయం నేను పాలు తాగుతాను.",
+            "transcript": "నేను పాలకు తాగుతాను",
+            "score_before_folding": 0.75,
+            "score": 0.75
+          },
+          {
+            "target": "నాకు పసుపు రంగు ఇష్టం.",
+            "transcript": "పసుపురు రంగు ఇష్టం",
+            "score_before_folding": 0.722,
+            "score": 0.722
+          },
+          {
+            "target": "నేను బడికి వెళ్తున్నాను.",
+            "transcript": "పడికి వెళ్తున్నాను",
+            "score_before_folding": 0.762,
+            "score": 0.762
+          },
+          {
+            "target": "నేను ఇప్పుడు పని చేస్తున్నాను.",
+            "transcript": "నేను ఇప్పుడు పని చేసుతున్నాను.",
+            "score_before_folding": 0.962,
+            "score": 0.962
+          },
+          {
+            "target": "రాత్రి నేను పుస్తకం చదువుతాను.",
+            "transcript": "నేను పుస్తకం చదువుతాను",
+            "score_before_folding": 0.769,
+            "score": 0.769
+          },
+          {
+            "target": "ఈ పువ్వు ఎరుపు రంగులో ఉంది.",
+            "transcript": "మువ్వు ఎరుపురు రంగులో వుంది.",
+            "score_before_folding": 0.75,
+            "score": 0.826
+          },
+          {
+            "target": "నాకు రెండు పుస్తకాలు కావాలి.",
+            "transcript": "రెండు పుస్తకాలు కావాలి",
+            "score_before_folding": 0.833,
+            "score": 0.833
+          },
+          {
+            "target": "దయచేసి నెమ్మదిగా మాట్లాడండి.",
+            "transcript": "చసి ఈ నెమ్మదిగా మాట్లాడండి.",
+            "score_before_folding": 0.84,
+            "score": 0.84
+          }
+        ]
+      }
+    },
+    "max_score_against_wrong_target": 0.632,
+    "wrong_accepts": []
+  }
+}
