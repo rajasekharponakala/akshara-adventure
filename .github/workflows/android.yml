@@ -20,6 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Cache Gradle dependencies (incl. Robolectric runtimes) between runs.
+          cache: gradle
 
       - name: Set up Python
         uses: actions/setup-python@v5
