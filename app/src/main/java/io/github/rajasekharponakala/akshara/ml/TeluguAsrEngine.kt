@@ -30,7 +30,10 @@ class TeluguAsrEngine(
     @Synchronized
     fun transcribe(audio: FloatArray): String {
         require(audio.isNotEmpty()) { "Audio is empty" }
-        val normalized = normalize(audio)
+        // wav2vec2's feature encoder has a 400-sample receptive field; shorter input makes
+        // the convolution stack fail inside ONNX Runtime. Zero-pad so it yields >= 1 frame.
+        val padded = if (audio.size >= MIN_SAMPLES) audio else audio.copyOf(MIN_SAMPLES)
+        val normalized = normalize(padded)
         val input = floatTensor(env, normalized, 1, normalized.size.toLong())
         try {
             val outputs = session.runAndCopy(mapOf("input_values" to input))
@@ -87,6 +90,11 @@ class TeluguAsrEngine(
             .trim()
     }
 
+    companion object {
+        const val MIN_SAMPLES = 400
+    }
+
+    @Synchronized
     override fun close() {
         session.close()
         options.close()

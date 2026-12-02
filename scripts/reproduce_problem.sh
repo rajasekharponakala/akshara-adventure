@@ -36,12 +36,14 @@ mkdir -p "$REPO_DIR/evidence"
   --asr-tokenizer "$ASR_TOKENIZER" \
   --curriculum "$REPO_DIR/app/src/main/assets/curriculum.json" \
   --out-dir /tmp/opencode/speech-loop-diagnosis \
-  > "$REPO_DIR/evidence/reproduction.json"
+  > "$REPO_DIR/evidence/reproduction.json" || status=$?
+status="${status:-0}"
 
 "$PYTHON_BIN" - "$REPO_DIR/evidence/reproduction.json" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
-print("problem_identified:", d["problem_identified"])
+print("problem_identified (curriculum still broken):", d["problem_identified"])
+print("speak_loop_ok (fix verified):", d["speak_loop_ok"])
 print("speak items:", len(d["speak_items"]))
 print("speak items matching target:", sum(x["asr"]["matches_target"] for x in d["speak_items"]))
 print("empty transcripts:", sum(not x["asr"]["transcript"] for x in d["speak_items"]))
@@ -50,3 +52,4 @@ print("control transcript:", d["control_phrase"]["asr"]["transcript"])
 print("control matches target:", d["control_phrase"]["asr"]["matches_target"])
 print("control CTC frames:", d["control_phrase"]["asr"]["ctc_frames"])
 PY
+exit "$status"

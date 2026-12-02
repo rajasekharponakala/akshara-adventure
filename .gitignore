@@ -14,3 +14,7 @@ app/src/main/assets/models/
 toolchains/
 *.apk
 *.aab
+
+# Kotlin compiler daemon state
+.kotlin/
+__pycache__/

@@ -31,17 +31,17 @@ bash scripts/prepare_models.sh
 
 GitHub Actions runs the same steps on every push and uploads `app-debug.apk` as an artifact.
 
-## Known problem
+## Speaking targets must be phrase-length
 
-The current `speak` curriculum uses isolated short words. Gonthuka ASR needs roughly ≥1 second / ~50 CTC frames and cannot transcribe 0.1–0.29 s clips. Production lessons should use phrase-length speaking targets.
+Gonthuka ASR needs roughly ≥1 second / ~50 CTC frames of speech and cannot transcribe the 0.1–0.29 s clips Spanda produces for isolated words. `listen` items therefore use short words, while every ASR-graded `speak` item is a validated phrase (1.05–3.06 s, 52–152 CTC frames, 6/6 close matches — see `evidence/controlled_experiment.json`). `CurriculumTest` fails the build if a `speak` target outside that validated set is added; validate new phrases with `scripts/diagnose_speech_loop.py` first.
 
-Reproduce the finding from a clean clone (regenerates pinned models if needed):
+Rerun the end-to-end speech-loop check (regenerates pinned models if needed):
 
 ```bash
 bash scripts/reproduce_problem.sh
 ```
 
-This writes `evidence/reproduction.json` (`problem_identified: true`, 0/6 speak items match). Full analysis in [`PROBLEM.md`](PROBLEM.md), reproduction logic in `scripts/diagnose_speech_loop.py`, and CI/CI-fix evidence in `evidence/workflow_failure.json`, `evidence/workflow_sdk_failure.json`, `evidence/ci_success.json`.
+It writes `evidence/reproduction.json` and exits non-zero if any `speak` item fails to round-trip through TTS → ASR. Background analysis is in [`PROBLEM.md`](PROBLEM.md).
 
 ## Licenses
 

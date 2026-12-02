@@ -1,11 +1,11 @@
 package io.github.rajasekharponakala.akshara.ui
 
 import android.Manifest
-import android.app.Activity
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,7 +72,6 @@ import io.github.rajasekharponakala.akshara.data.TeluguText
 @Composable
 fun AksharaApp() {
     val context = LocalContext.current
-    val activity = context as? Activity
     val lessonViewModel: LessonViewModel = viewModel()
     val state by lessonViewModel.state.collectAsState()
     var hasMicrophonePermission by remember {
@@ -96,12 +95,12 @@ fun AksharaApp() {
                 title = "మోడల్ సిద్ధం కాలేదు",
                 body = state.modelError ?: "Unknown model error",
                 buttonText = "మళ్లీ ప్రయత్నించండి",
-                onButton = { activity?.recreate() }
+                onButton = lessonViewModel::retryModels
             )
             !hasMicrophonePermission -> PermissionScreen { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
             state.screen == Screen.HOME -> HomeScreen(state, lessonViewModel::startLesson)
             state.screen == Screen.LESSON -> LessonScreen(state, lessonViewModel)
-            state.screen == Screen.COMPLETE -> CompleteScreen(state, lessonViewModel::goHome, lessonViewModel::startLesson)
+            state.screen == Screen.COMPLETE -> CompleteScreen(state, lessonViewModel::goHome) { lessonViewModel.startLesson() }
         }
     }
 }
@@ -115,10 +114,10 @@ private fun PreparingScreen() {
     ) {
         CircularProgressIndicator()
         Spacer(Modifier.height(20.dp))
-        Text("ఆన్‌లైన్ మోడల్‌లను సిద్ధం చేస్తోంది…", style = MaterialTheme.typography.titleMedium)
+        Text("ఆఫ్‌లైన్ మోడల్‌లను సిద్ధం చేస్తోంది…", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Text(
-            "ఈసారి మాత్రమే; తర్వాత ఇంటర్నెట్ అవసరం లేదు.",
+            "అన్నీ మీ ఫోన్‌లోనే నడుస్తాయి; ఇంటర్నెట్ అవసరం లేదు.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -167,7 +166,7 @@ private fun MessageScreen(title: String, body: String, buttonText: String, onBut
 }
 
 @Composable
-private fun HomeScreen(state: LessonUiState, onStart: () -> Unit) {
+private fun HomeScreen(state: LessonUiState, onStart: (String?) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -212,25 +211,22 @@ private fun HomeScreen(state: LessonUiState, onStart: () -> Unit) {
 
         Text("మీ నేర్చుకునే దారి", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
-        LessonPathCard(
-            title = "అక్షరాల ప్రారంభం",
-            subtitle = "First vowels · 6 activities",
-            number = 1,
-            completed = "vowels-1" in state.completedLessons,
-            locked = false
-        )
-        Spacer(Modifier.height(12.dp))
-        LessonPathCard(
-            title = "గుణింతల తోట",
-            subtitle = "Vowel signs · 6 activities",
-            number = 2,
-            completed = "gunintalu-1" in state.completedLessons,
-            locked = "vowels-1" !in state.completedLessons
-        )
+        state.lessons.forEachIndexed { index, lesson ->
+            if (index > 0) Spacer(Modifier.height(12.dp))
+            val locked = !isLessonUnlocked(state.lessons, state.completedLessons, lesson.id)
+            LessonPathCard(
+                title = lesson.title,
+                subtitle = "${lesson.subtitle} · ${lesson.items.size} activities",
+                number = index + 1,
+                completed = lesson.id in state.completedLessons,
+                locked = locked,
+                onClick = if (locked) null else ({ onStart(lesson.id) })
+            )
+        }
 
         Spacer(Modifier.weight(1f))
         Button(
-            onClick = onStart,
+            onClick = { onStart(null) },
             modifier = Modifier.fillMaxWidth().height(58.dp),
             shape = RoundedCornerShape(18.dp)
         ) {
@@ -278,15 +274,19 @@ private fun LessonPathCard(
     subtitle: String,
     number: Int,
     completed: Boolean,
-    locked: Boolean
+    locked: Boolean,
+    onClick: (() -> Unit)? = null
 ) {
     val container = when {
         completed -> MaterialTheme.colorScheme.secondaryContainer
         locked -> MaterialTheme.colorScheme.surfaceVariant
         else -> MaterialTheme.colorScheme.primaryContainer
     }
+    val cardModifier = Modifier
+        .fillMaxWidth()
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = cardModifier,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = container)
     ) {
@@ -371,7 +371,7 @@ private fun LessonScreen(state: LessonUiState, viewModel: LessonViewModel) {
             }
             Button(
                 onClick = viewModel::next,
-                enabled = state.feedback != null && !state.isProcessing,
+                enabled = state.feedback != null && !state.isProcessing && !state.isRecording,
                 modifier = Modifier.weight(1f).height(54.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -447,12 +447,15 @@ private fun SpeakExercise(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("చెప్పండి", style = MaterialTheme.typography.headlineMedium)
-        Text("Listen, then repeat the word", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Listen, then repeat the phrase", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(20.dp))
         Text(target, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
         Text(meaning, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
-        OutlinedButton(onClick = viewModel::playCurrent, enabled = !state.isPlaying) {
+        OutlinedButton(
+            onClick = viewModel::playCurrent,
+            enabled = !state.isPlaying && !state.isRecording && !state.isProcessing
+        ) {
             Icon(Icons.Filled.VolumeUp, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(if (state.isPlaying) "వినిపిస్తోంది…" else "మళ్లీ వినండి")

@@ -220,6 +220,7 @@ class TeluguTtsEngine(
         }
     }
 
+    @Synchronized
     override fun close() {
         sessions.values.forEach { it.close() }
         options.close()

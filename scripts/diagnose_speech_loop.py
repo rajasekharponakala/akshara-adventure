@@ -132,10 +132,16 @@ def main() -> None:
     )
 
     all_speak_failed = all(not item["asr"]["matches_target"] for item in item_results)
+    all_speak_passed = all(item["asr"]["matches_target"] for item in item_results)
     control_succeeded = control_asr["matches_target"]
+    matched = sum(item["asr"]["matches_target"] for item in item_results)
 
     report = {
+        # True when the shipped curriculum still exhibits the short-word problem.
         "problem_identified": all_speak_failed and control_succeeded,
+        # True when every ASR-graded speak item round-trips (the fix is in place).
+        "speak_loop_ok": all_speak_passed and control_succeeded,
+        "speak_items_matched": f"{matched}/{len(item_results)}",
         "problem": (
             "Gonthuka ASR cannot produce a transcript matching the short, isolated-word "
             "audio produced by Vachik Spanda TTS for the curriculum's six `speak` items: "
@@ -155,10 +161,12 @@ def main() -> None:
             "asr": control_asr,
         },
         "all_speak_items_failed": all_speak_failed,
+        "all_speak_items_passed": all_speak_passed,
         "control_succeeded": control_succeeded,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if not report["problem_identified"]:
+    # Regression check: fail whenever any speak item cannot round-trip through ASR.
+    if not report["speak_loop_ok"]:
         sys.exit(1)
 
 

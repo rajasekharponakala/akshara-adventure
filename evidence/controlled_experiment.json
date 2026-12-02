@@ -28,6 +28,6 @@
     "similarity_range": "0.875-1.0"
   },
   "conclusion": "Phrase-length utterances (52-152 CTC frames) decode at similarity >= 0.80 while short isolated words (4-14 frames) never do. This confirms the root cause is utterance length / CTC frame count, not a Kotlin TTS or ASR implementation bug. One candidate (i=5) scored 0.778, so phrase targets must be validated rather than assumed.",
-  "fix_applied": false,
-  "why_not_applied": "The active objective is to IDENTIFY the problem. The shipped curriculum is deliberately left in its problem state so evidence/reproduction.json keeps reporting problem_identified: True and scripts/reproduce_problem.sh remains reproducible. A temporary phrase-length curriculum was validated and then reverted before commit."
+  "fix_applied": true,
+  "applied_in": "app/src/main/assets/curriculum.json now uses the 6-item validated_fix_set for every speak item (see PROBLEM.md section 5)."
 }

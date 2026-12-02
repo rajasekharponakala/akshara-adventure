@@ -3,7 +3,7 @@
     {
       "id": "vowels-1",
       "title": "అక్షరాల ప్రారంభం",
-      "subtitle": "First vowels",
+      "subtitle": "First vowels & introductions",
       "items": [
         {
           "id": "v1-listen-amma",
@@ -13,10 +13,10 @@
           "options": ["అమ్మ", "ఆట", "ఇల్లు"]
         },
         {
-          "id": "v1-speak-amma",
+          "id": "v1-speak-my-name",
           "type": "speak",
-          "target": "అమ్మ",
-          "meaning": "Mother",
+          "target": "నా పేరు రాజా.",
+          "meaning": "My name is Raja.",
           "options": []
         },
         {
@@ -27,10 +27,10 @@
           "options": ["ఇల్లు", "ఆట", "అమ్మ"]
         },
         {
-          "id": "v1-speak-aata",
+          "id": "v1-speak-your-name",
           "type": "speak",
-          "target": "ఆట",
-          "meaning": "Game",
+          "target": "మీ పేరు ఏమిటి?",
+          "meaning": "What is your name?",
           "options": []
         },
         {
@@ -41,10 +41,10 @@
           "options": ["అమ్మ", "ఇల్లు", "ఆట"]
         },
         {
-          "id": "v1-speak-illu",
+          "id": "v1-speak-tell-name",
           "type": "speak",
-          "target": "ఇల్లు",
-          "meaning": "House",
+          "target": "దయచేసి మీ పేరు చెప్పండి.",
+          "meaning": "Please tell me your name.",
           "options": []
         }
       ]
@@ -52,7 +52,7 @@
     {
       "id": "gunintalu-1",
       "title": "గుణింతల తోట",
-      "subtitle": "Vowel signs",
+      "subtitle": "Vowel signs & helpful phrases",
       "items": [
         {
           "id": "v2-listen-kala",
@@ -62,10 +62,10 @@
           "options": ["కల", "కాల", "కిల"]
         },
         {
-          "id": "v2-speak-kala",
+          "id": "v2-speak-will-help",
           "type": "speak",
-          "target": "కల",
-          "meaning": "A dream / lotus",
+          "target": "నేను మీకు సహాయం చేస్తాను.",
+          "meaning": "I will help you.",
           "options": []
         },
         {
@@ -76,10 +76,10 @@
           "options": ["కిల", "కల", "కాల"]
         },
         {
-          "id": "v2-speak-kaala",
+          "id": "v2-speak-how-help",
           "type": "speak",
-          "target": "కాల",
-          "meaning": "Time / leg",
+          "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+          "meaning": "How can I help you today?",
           "options": []
         },
         {
@@ -90,10 +90,10 @@
           "options": ["కాల", "కిల", "కల"]
         },
         {
-          "id": "v2-speak-kila",
+          "id": "v2-speak-thanks-saved",
           "type": "speak",
-          "target": "కిల",
-          "meaning": "A spark / to play",
+          "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+          "meaning": "Thank you, your answer has been saved.",
           "options": []
         }
       ]

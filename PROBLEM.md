@@ -32,7 +32,7 @@ Root cause: Gonthuka ASR is a wav2vec2 CTC model with 320× convolutional downsa
 
 Examples: `నా పేరు రాజా.` (1.05 s, 52 frames, 1.0), `మీ పేరు ఏమిటి?` (1.08 s, 53 frames, 0.909), `నేను మీకు సహాయం చేస్తాను.` (1.92 s, 95 frames, 1.0), `ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.` (3.06 s, 152 frames, 1.0). One unvalidated candidate (`నమస్కారం, ఎలా ఉన్నారు?`) scored 0.778 — below threshold — which is why phrase targets must be validated rather than assumed. This controlled contrast confirms the problem is utterance length, not a Kotlin/TTS defect. Full per-utterance data: `evidence/controlled_experiment.json` (9/10 candidates ≥ 0.80; the 6-item validated set is 6/6).
 
-**This is evidence, not an applied fix.** A temporary phrase-length curriculum was validated and then reverted before commit. `app/src/main/assets/curriculum.json` remains in its short-word problem state on purpose, so `scripts/reproduce_problem.sh` keeps reporting `problem_identified: True` and the identification stays reproducible. Applying the product fix is a separate task (see §4).
+**Fix applied (see §5).** `app/src/main/assets/curriculum.json` now uses the six validated phrase-length targets for every `speak` item; `listen` items keep the short words. `evidence/reproduction.json` below records the *pre-fix* curriculum.
 
 This is **not a Kotlin implementation bug**: the app’s reconstructed TTS pipeline is bit-identical to the reference runtime for `అమ్మ` (`max_abs_diff = 0.0`, identical peak/RMS/length).
 
@@ -210,3 +210,21 @@ Earlier secondary problems (aarch64 AAPT2 mismatch, Kotlin compile defects, dupl
 CI verification is complete for the build pipeline: run `46668283936` finished `success` with all 11 steps passing and the `akshara-adventure-debug` APK artifact uploaded, so the "build the app through GitHub workflows" objective is genuinely met (not merely claimed). Inspecting that artifact exposed problem 4; its `tools:node="remove"` fix is verified locally on the regenerated packaged manifest **and end-to-end in CI**: run `46670930784` finished `success` and its APK declares only `RECORD_AUDIO` + the internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (no `INTERNET`, no `ACCESS_NETWORK_STATE`), with all 8 model assets still bundled.
 
 Remaining work is a product fix, not problem identification: change `curriculum.json` to phrase-length `speak` targets (≥ ~1 s, with punctuation), or add a dedicated keyword/CTC alignment scorer. Keep isolated words for `listen` exercises only. That fix is intentionally left undone here because the active objective is to **identify** the problem, which is fully evidenced above.
+
+---
+
+## 5. Follow-up review: gaps fixed
+
+| Gap | Fix |
+|---|---|
+| Problem 1 was documented but not applied — every `speak` item was still unanswerable | `curriculum.json` `speak` targets replaced with the 6 validated phrases; new `CurriculumTest` rejects unvalidated/short speak targets, duplicate ids and bad listen options |
+| `ModelAssets` skipped copying whenever a `.ready` marker existed, so app updates (e.g. the merged ASR vocab from problem 5) never replaced stale model files; partial copies were also treated as valid | Marker now stores `versionCode:lastUpdateTime`; files are copied to `.tmp` and renamed atomically |
+| Model-error retry called `activity.recreate()`, which keeps the same `ViewModel`, so models were never reloaded (retry still a no-op) | `LessonViewModel.retryModels()` reloads models; the button calls it |
+| Home lesson path was hard-coded (titles, ids, "6 activities"); locked/unlocked state was cosmetic and lessons couldn't be chosen | Path is built from `curriculum.json`; unlocked cards are tappable; `isLessonUnlocked` enforces order |
+| Recording could start while TTS was playing (recording the app's own voice); playback could start during recording/processing; leaving a lesson mid-synthesis still played audio | Playback is stopped before recording, replay is disabled while recording/processing, playback job is cancelled on exit |
+| A transcript finishing after the learner left/advanced was graded against the wrong item | Item is captured when recording stops and checked before grading |
+| Very short recordings (<400 samples) crash wav2vec2's conv stack; accidental taps produced a raw error | ASR zero-pads to 400 samples; VM rejects recordings <0.3 s with a Telugu hint |
+| Engines could be closed in `onCleared()` during inference | `close()` is `@Synchronized` with `transcribe()`/`synthesize()` |
+| Preparing screen claimed it was setting up "online" models and needed internet once | Text now says offline / no internet needed |
+| `scripts/diagnose_speech_loop.py` exited 1 when the problem was *absent*, so it couldn't verify a fix | Adds `speak_loop_ok`; exits non-zero only when a speak item fails |
+| `.kotlin/errors/*.log` daemon log committed | Removed and ignored |
