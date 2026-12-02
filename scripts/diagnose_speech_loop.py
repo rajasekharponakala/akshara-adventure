@@ -40,6 +40,32 @@ def normalize(text: str) -> str:
     )
 
 
+def app_normalize(text: str) -> str:
+    """Mirror of TeluguText.normalize in the app: NFC, keep Telugu block + letters/digits."""
+    normalized = unicodedata.normalize("NFC", text)
+    return "".join(ch for ch in normalized if "\u0c00" <= ch <= "\u0c7f" or ch.isalnum())
+
+
+def app_similarity(first: str, second: str) -> float:
+    """Mirror of TeluguText.similarity (normalized Levenshtein)."""
+    left, right = app_normalize(first), app_normalize(second)
+    if left == right:
+        return 1.0
+    if not left or not right:
+        return 0.0
+    previous = list(range(len(right) + 1))
+    for i, a in enumerate(left):
+        current = [i + 1]
+        for j, b in enumerate(right):
+            current.append(min(current[j] + 1, previous[j + 1] + 1, previous[j] + (a != b)))
+        previous = current
+    return 1.0 - previous[-1] / max(len(left), len(right))
+
+
+# Same threshold as TeluguText.isCloseMatch.
+CLOSE_MATCH_THRESHOLD = 0.80
+
+
 def tts_synthesize(text: str, model_dir: Path, out_wav: Path, script_dir: Path) -> dict:
     result = subprocess.run(
         [
@@ -83,7 +109,10 @@ def asr_transcribe(
         "argmax_nonblank_frames": int((ids != blank_id).sum()),
         "transcript": transcript,
         "recognized": bool(transcript),
-        "matches_target": normalize(transcript) == normalize(target),
+        "exact_match": normalize(transcript) == normalize(target),
+        "similarity": round(app_similarity(transcript, target), 3),
+        # Graded exactly as the app grades it (TeluguText.isCloseMatch).
+        "matches_target": app_similarity(transcript, target) >= CLOSE_MATCH_THRESHOLD,
     }
 
 

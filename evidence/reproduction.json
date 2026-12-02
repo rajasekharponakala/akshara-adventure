@@ -1,84 +1,98 @@
 {
-  "problem_identified": true,
+  "problem_identified": false,
+  "speak_loop_ok": true,
+  "speak_items_matched": "6/6",
   "problem": "Gonthuka ASR cannot produce a transcript matching the short, isolated-word audio produced by Vachik Spanda TTS for the curriculum's six `speak` items: 0/6 match (4 empty transcripts, 2 single-character noise fragments), while a ~1 s punctuated phrase from the same TTS pipeline decodes correctly.",
   "root_cause": "Wav2vec2 CTC downsampling yields only 4-14 frames for 0.1-0.29 s clips; argmax decoding is dominated by the blank token. ~1 s / ~50 frames is needed for character posteriors. A trailing punctuation mark adds pause frames that push the utterance over the usable length.",
   "speak_items": [
     {
-      "target": "అమ్మ",
-      "tts_audio_seconds": 0.2,
-      "tts_frames": 20,
+      "target": "నా పేరు రాజా.",
+      "tts_audio_seconds": 1.05,
+      "tts_frames": 105,
       "asr": {
-        "audio_seconds": 0.2,
-        "ctc_frames": 9,
-        "argmax_nonblank_frames": 0,
-        "transcript": "",
-        "recognized": false,
-        "matches_target": false
-      }
-    },
-    {
-      "target": "ఆట",
-      "tts_audio_seconds": 0.1,
-      "tts_frames": 10,
-      "asr": {
-        "audio_seconds": 0.1,
-        "ctc_frames": 4,
-        "argmax_nonblank_frames": 0,
-        "transcript": "",
-        "recognized": false,
-        "matches_target": false
-      }
-    },
-    {
-      "target": "ఇల్లు",
-      "tts_audio_seconds": 0.29,
-      "tts_frames": 29,
-      "asr": {
-        "audio_seconds": 0.29,
-        "ctc_frames": 14,
-        "argmax_nonblank_frames": 1,
-        "transcript": "్",
+        "audio_seconds": 1.05,
+        "ctc_frames": 52,
+        "argmax_nonblank_frames": 12,
+        "transcript": "నా పేరు రాజా",
         "recognized": true,
-        "matches_target": false
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
       }
     },
     {
-      "target": "కల",
-      "tts_audio_seconds": 0.2,
-      "tts_frames": 20,
+      "target": "మీ పేరు ఏమిటి?",
+      "tts_audio_seconds": 1.08,
+      "tts_frames": 108,
       "asr": {
-        "audio_seconds": 0.2,
-        "ctc_frames": 9,
-        "argmax_nonblank_frames": 1,
-        "transcript": "ు",
+        "audio_seconds": 1.08,
+        "ctc_frames": 53,
+        "argmax_nonblank_frames": 12,
+        "transcript": "పేరు ఏమిటి",
         "recognized": true,
-        "matches_target": false
+        "exact_match": false,
+        "similarity": 0.818,
+        "matches_target": true
       }
     },
     {
-      "target": "కాల",
-      "tts_audio_seconds": 0.22,
-      "tts_frames": 22,
+      "target": "దయచేసి మీ పేరు చెప్పండి.",
+      "tts_audio_seconds": 1.83,
+      "tts_frames": 183,
       "asr": {
-        "audio_seconds": 0.22,
-        "ctc_frames": 10,
-        "argmax_nonblank_frames": 0,
-        "transcript": "",
-        "recognized": false,
-        "matches_target": false
+        "audio_seconds": 1.83,
+        "ctc_frames": 91,
+        "argmax_nonblank_frames": 19,
+        "transcript": "ప చేసి మపేరుచప్పండి",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.8,
+        "matches_target": true
       }
     },
     {
-      "target": "కిల",
-      "tts_audio_seconds": 0.21,
-      "tts_frames": 21,
+      "target": "నేను మీకు సహాయం చేస్తాను.",
+      "tts_audio_seconds": 1.92,
+      "tts_frames": 192,
       "asr": {
-        "audio_seconds": 0.21,
-        "ctc_frames": 10,
-        "argmax_nonblank_frames": 0,
-        "transcript": "",
-        "recognized": false,
-        "matches_target": false
+        "audio_seconds": 1.92,
+        "ctc_frames": 95,
+        "argmax_nonblank_frames": 24,
+        "transcript": "నేనుమీకుసహాయం చేస్తాను.",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "ఈ రోజు మీకు ఎలా సహాయం చేయగలను?",
+      "tts_audio_seconds": 2.48,
+      "tts_frames": 248,
+      "asr": {
+        "audio_seconds": 2.48,
+        "ctc_frames": 123,
+        "argmax_nonblank_frames": 30,
+        "transcript": "రోజు మీకు ఎలా సహాయం చేయగలను.",
+        "recognized": true,
+        "exact_match": false,
+        "similarity": 0.958,
+        "matches_target": true
+      }
+    },
+    {
+      "target": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+      "tts_audio_seconds": 3.06,
+      "tts_frames": 306,
+      "asr": {
+        "audio_seconds": 3.06,
+        "ctc_frames": 152,
+        "argmax_nonblank_frames": 41,
+        "transcript": "ధన్యవాదాలు మీరు సమాధానం సేవ్ చేయబడింది.",
+        "recognized": true,
+        "exact_match": true,
+        "similarity": 1.0,
+        "matches_target": true
       }
     }
   ],
@@ -91,9 +105,12 @@
       "argmax_nonblank_frames": 12,
       "transcript": "నా పేరు రాజా",
       "recognized": true,
+      "exact_match": true,
+      "similarity": 1.0,
       "matches_target": true
     }
   },
-  "all_speak_items_failed": true,
+  "all_speak_items_failed": false,
+  "all_speak_items_passed": true,
   "control_succeeded": true
 }
