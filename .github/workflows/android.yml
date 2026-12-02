@@ -59,8 +59,20 @@ jobs:
           yes | "$SDKMGR" --licenses > /dev/null || true
           "$SDKMGR" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Run unit and screenshot tests
+        # verifyRoborazziDebug runs every unit test and compares each rendered screen
+        # against the reference PNGs in app/src/test/screenshots.
+        run: ./gradlew verifyRoborazziDebug --stacktrace
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: akshara-adventure-screenshots
+          path: |
+            app/src/test/screenshots/
+            app/build/outputs/roborazzi/
+          if-no-files-found: ignore
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace

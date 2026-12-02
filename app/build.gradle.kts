@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("io.github.takahirom.roborazzi")
 }
 
 android {
@@ -52,7 +53,31 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric screenshot tests need merged resources (theme, strings).
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            test.maxHeapSize = "2g"
+        }
     }
+}
+
+// Robolectric normally downloads its Android runtime jar itself at test time, bypassing
+// Gradle's caching and retries. Resolve it through Gradle and run Robolectric offline.
+val robolectricRuntime: Configuration by configurations.creating
+val robolectricJarsDir = layout.buildDirectory.dir("robolectric-jars")
+val prepareRobolectricRuntime by tasks.registering(Copy::class) {
+    from(robolectricRuntime)
+    into(robolectricJarsDir)
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(prepareRobolectricRuntime)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricJarsDir.get().asFile.absolutePath)
+}
+
+roborazzi {
+    // Reference screenshots live in the repo so changes show up in review.
+    outputDir.set(file("src/test/screenshots"))
 }
 
 dependencies {
@@ -73,7 +98,18 @@ dependencies {
 
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
 
+    testImplementation(composeBom)
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.32.2")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.32.2")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-junit-rule:1.32.2")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    // Robolectric 4.14.1 runtimes: SDK 34 runs ScreenshotTest (@Config), and SDK 35
+    // (compileSdk) is used to load the app's resources.
+    robolectricRuntime("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricRuntime("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

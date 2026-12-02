@@ -32,6 +32,17 @@ bash scripts/prepare_models.sh
 
 GitHub Actions runs the same steps on every push and uploads `app-debug.apk` as an artifact.
 
+## Screenshot tests
+
+Every screen (home, listen, speak, mic-denied, exit dialog, completion, practice, loading and error states) is rendered on the JVM with Robolectric + [Roborazzi](https://github.com/takahirom/roborazzi) — no emulator or models needed — and stored as reference PNGs in [`app/src/test/screenshots/`](app/src/test/screenshots). The same tests also tap a few buttons to check they reach the right action.
+
+```bash
+./gradlew recordRoborazziDebug   # write/refresh the reference images after an intended UI change
+./gradlew verifyRoborazziDebug   # fail if any screen changed (CI runs this)
+```
+
+CI uploads the screenshots (and diff images on failure) as the `akshara-adventure-screenshots` artifact.
+
 ## Speaking targets must be phrase-length
 
 Gonthuka ASR needs roughly ≥1 second / ~50 CTC frames of speech and cannot transcribe the 0.1–0.29 s clips Spanda produces for isolated words. `listen` items therefore use short words, while every ASR-graded `speak` item is a validated phrase (1.05–3.06 s, 52–152 CTC frames, 18/18 close matches at similarity ≥ 0.95 — see `evidence/controlled_experiment.json` and `evidence/phrase_validation.json`). Length alone is not enough: some phrases over 1 s still score below 0.3. `CurriculumTest` fails the build if a `speak` target outside that validated set is added; validate new phrases with `scripts/diagnose_speech_loop.py` first.

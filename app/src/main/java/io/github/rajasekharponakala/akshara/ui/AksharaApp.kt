@@ -92,7 +92,7 @@ import io.github.rajasekharponakala.akshara.data.LessonItem
 import io.github.rajasekharponakala.akshara.data.TeluguText
 
 /** Microphone permission state, requested only when a speaking exercise needs it. */
-private class MicPermission(
+internal class MicPermission(
     val granted: Boolean,
     val permanentlyDenied: Boolean,
     val request: () -> Unit,
@@ -174,7 +174,7 @@ fun AksharaApp() {
 }
 
 @Composable
-private fun PreparingScreen() {
+internal fun PreparingScreen() {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -198,7 +198,7 @@ private fun PreparingScreen() {
 }
 
 @Composable
-private fun MessageScreen(title: String, body: String, buttonText: String, onButton: () -> Unit) {
+internal fun MessageScreen(title: String, body: String, buttonText: String, onButton: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -213,7 +213,7 @@ private fun MessageScreen(title: String, body: String, buttonText: String, onBut
 }
 
 @Composable
-private fun HomeScreen(state: LessonUiState, onStart: (String?) -> Unit, onPractice: () -> Unit) {
+internal fun HomeScreen(state: LessonUiState, onStart: (String?) -> Unit, onPractice: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -397,8 +397,13 @@ private fun LessonPathCard(
             Column(Modifier.weight(1f)) {
                 Text(lesson.title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${lesson.subtitle} · $listenCount listen · $speakCount speak",
+                    lesson.subtitle,
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "$listenCount listen · $speakCount speak",
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -442,7 +447,7 @@ private fun PracticeCard(enabled: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun LessonScreen(state: LessonUiState, viewModel: LessonViewModel, mic: MicPermission) {
+internal fun LessonScreen(state: LessonUiState, viewModel: LessonActions, mic: MicPermission) {
     val lesson = state.lesson ?: return
     val item = state.currentItem ?: return
     val answered = state.itemIndex + if (state.feedback?.correct == true) 1 else 0
@@ -528,7 +533,9 @@ private fun LessonScreen(state: LessonUiState, viewModel: LessonViewModel, mic: 
                     Text("మళ్లీ")
                 }
             }
-            val canContinue = state.feedback != null && !state.isProcessing && !state.isRecording
+            // Speaking items can always be skipped (no mic, noisy room, can't speak now).
+            val skippable = item.type == ItemType.SPEAK && state.feedback == null
+            val canContinue = (state.feedback != null || skippable) && !state.isProcessing && !state.isRecording
             Button(
                 onClick = viewModel::next,
                 enabled = canContinue,
@@ -537,7 +544,7 @@ private fun LessonScreen(state: LessonUiState, viewModel: LessonViewModel, mic: 
             ) {
                 Text(
                     when {
-                        state.feedback?.correct == false -> "దాటవేయండి"
+                        state.feedback?.correct == false || skippable -> "దాటవేయండి"
                         state.itemIndex == lesson.items.lastIndex -> "ముగించండి"
                         else -> "తదుపరి"
                     }
@@ -550,7 +557,7 @@ private fun LessonScreen(state: LessonUiState, viewModel: LessonViewModel, mic: 
 }
 
 @Composable
-private fun ListenExercise(state: LessonUiState, item: LessonItem, viewModel: LessonViewModel) {
+private fun ListenExercise(state: LessonUiState, item: LessonItem, viewModel: LessonActions) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -615,7 +622,7 @@ private fun ListenExercise(state: LessonUiState, item: LessonItem, viewModel: Le
 }
 
 @Composable
-private fun SpeakExercise(state: LessonUiState, item: LessonItem, viewModel: LessonViewModel, mic: MicPermission) {
+private fun SpeakExercise(state: LessonUiState, item: LessonItem, viewModel: LessonActions, mic: MicPermission) {
     // Ask for the microphone in context, the first time a speaking exercise appears.
     LaunchedEffect(Unit) { if (!mic.granted && !mic.permanentlyDenied) mic.request() }
 
@@ -773,7 +780,7 @@ private fun FeedbackCard(feedback: Feedback) {
 }
 
 @Composable
-private fun CompleteScreen(
+internal fun CompleteScreen(
     state: LessonUiState,
     onHome: () -> Unit,
     onNextLesson: () -> Unit,

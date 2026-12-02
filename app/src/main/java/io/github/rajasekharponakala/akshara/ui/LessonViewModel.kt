@@ -107,7 +107,18 @@ fun buildPracticeSet(
     )
 }
 
-class LessonViewModel(application: Application) : AndroidViewModel(application) {
+/** User actions available on the lesson screens; lets screens render without a ViewModel. */
+interface LessonActions {
+    fun playCurrent()
+    fun startRecording()
+    fun stopRecording()
+    fun chooseOption(option: String)
+    fun retry()
+    fun next()
+    fun goHome()
+}
+
+class LessonViewModel(application: Application) : AndroidViewModel(application), LessonActions {
 
     private val repository = LessonRepository(application)
     private val progress = ProgressStore(application)
@@ -211,7 +222,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun playCurrent() {
+    override fun playCurrent() {
         val currentState = _state.value
         if (currentState.isPlaying || currentState.isRecording || currentState.isProcessing) return
         val item = currentState.currentItem ?: return
@@ -243,7 +254,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         _state.update { it.copy(isPlaying = false) }
     }
 
-    fun startRecording() {
+    override fun startRecording() {
         val currentState = _state.value
         val item = currentState.currentItem ?: return
         if (item.type != ItemType.SPEAK) return
@@ -272,7 +283,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun stopRecording() {
+    override fun stopRecording() {
         if (!_state.value.isRecording) return
         val item = _state.value.currentItem ?: return
         recordingTimeout?.cancel()
@@ -313,7 +324,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         award(item, correct, xp = 20, transcript = transcript, message = message)
     }
 
-    fun chooseOption(option: String) {
+    override fun chooseOption(option: String) {
         val currentState = _state.value
         if (currentState.feedback?.correct == true) return
         val item = currentState.currentItem ?: return
@@ -361,13 +372,13 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun retry() {
+    override fun retry() {
         _state.update {
             it.copy(selectedOption = null, transcript = null, feedback = null, error = null)
         }
     }
 
-    fun next() {
+    override fun next() {
         val currentState = _state.value
         if (currentState.isRecording || currentState.isProcessing) return
         val lesson = currentState.lesson ?: return
@@ -406,7 +417,7 @@ class LessonViewModel(application: Application) : AndroidViewModel(application) 
         _state.update { it.copy(isRecording = false) }
     }
 
-    fun goHome() {
+    override fun goHome() {
         cancelAudio()
         _state.update {
             LessonUiState(
